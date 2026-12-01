@@ -68,7 +68,7 @@ import AdminUsersRoles from "./pages/AdminUsersRoles.tsx";
 import AdminDataManagement from "./pages/AdminDataManagement.tsx";
 import VisitorTracker from "./components/VisitorTracker.tsx";
 import ChatbotWidget from "./components/ChatbotWidget.tsx";
-import { SHOW_CHATBOT } from "./lib/adminNav.ts";
+import { SHOW_CHATBOT_ICON } from "./lib/adminNav.ts";
 import { AuthProvider } from "./context/AuthContext.tsx";
 import { AssessmentDraftBridgeProvider } from "./contexts/AssessmentDraftBridge.tsx";
 import Signup from "./pages/Signup.tsx";
@@ -110,7 +110,7 @@ function App() {
         <AssessmentDraftBridgeProvider>
         <ScrollToTop />
         <VisitorTracker />
-        {SHOW_CHATBOT && <ChatbotWidget />}
+        {SHOW_CHATBOT_ICON && <ChatbotWidget />}
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/signup" element={<Signup />} />
