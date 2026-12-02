@@ -24,7 +24,7 @@ export type AdminNavItem = {
 };
 
 /** Set to true to restore the floating chatbot and its admin menus. */
-export const SHOW_CHATBOT = false;
+export const SHOW_CHATBOT = true;
 
 /** Set to true to show the floating chatbot icon again. */
 export const SHOW_CHATBOT_ICON = true;
