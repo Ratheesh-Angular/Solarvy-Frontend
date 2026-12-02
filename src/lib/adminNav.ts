@@ -27,7 +27,7 @@ export type AdminNavItem = {
 export const SHOW_CHATBOT = true;
 
 /** Set to true to show the floating chatbot icon again. */
-export const SHOW_CHATBOT_ICON = false;
+export const SHOW_CHATBOT_ICON = true;
 
 const CHATBOT_NAV_KEYS = new Set<AdminPageKey>([
   "chatbot-prompt",

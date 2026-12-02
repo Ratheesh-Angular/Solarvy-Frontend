@@ -15,9 +15,6 @@ import {
   saveSavedContact,
 } from "../lib/savedContact";
 import PageSeo from "../components/PageSeo";
-import SeoContentBlock, {
-  type SeoContentSection,
-} from "../components/SeoContentBlock";
 import { getSeoPage, seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
@@ -31,30 +28,6 @@ import type {
 } from "../types/assessment";
 
 const REQUEST_INTRO_SEO = getSeoPage("/request-intro");
-
-const REQUEST_INTRO_SEO_SECTIONS: SeoContentSection[] = [
-  {
-    heading: "What Happens Next",
-    body: (
-      <p>
-        After you submit, your project details are sent to the installer you
-        selected, where a suitable installation partner is available. The
-        installer then contacts you to discuss your project.
-      </p>
-    ),
-    link: { to: "/matched-installers", label: "Back to vetted solar installers" },
-  },
-  {
-    heading: "Consent and Information Sharing",
-    body: (
-      <p>
-        Your details are shared only with the selected installer, for the
-        purpose of responding to your project enquiry. Introductions are
-        subject to partner availability.
-      </p>
-    ),
-  },
-];
 
 type InstallerMatch = NonNullable<
   AssessmentResults["installerMatches"]
@@ -730,13 +703,6 @@ function RequestIntro() {
               <span>Cancel</span>
             </button>
           </div>
-        </section>
-
-        <section className="container-fluid px-lg-4 pb-4">
-          <SeoContentBlock
-            sections={REQUEST_INTRO_SEO_SECTIONS}
-            cta={{ label: "Request Introduction", href: "#request-intro-form" }}
-          />
         </section>
       </div>
     </div>

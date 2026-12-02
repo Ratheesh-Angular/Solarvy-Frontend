@@ -87,60 +87,9 @@ import type {
   LoadTableRow,
   TemplatePrefillRow,
 } from "../types/assessment";
-import SeoContentBlock, {
-  type SeoContentSection,
-} from "../components/SeoContentBlock";
 import { getSeoPage, seoProps } from "../seo/seoPages";
 
 const ASSESSMENT_SEO = getSeoPage("/start-assessment");
-
-const ASSESSMENT_DISCLAIMER =
-  "Assessment results are preliminary estimates. Final system specifications and installation costs require professional verification and a site survey.";
-
-const ASSESSMENT_SEO_SECTIONS: SeoContentSection[] = [
-  {
-    heading: "What You’ll Get From Your Free Assessment",
-    body: (
-      <p>
-        An indicative estimate of the solar panel capacity, inverter size and
-        battery storage your property may need, based on your appliances,
-        electricity usage and generator spending.
-      </p>
-    ),
-  },
-  {
-    heading: "How We Estimate Your Energy Requirements",
-    body: (
-      <p>
-        Solarvy estimates your energy demand from your electricity bill,
-        standard appliances or custom equipment you enter, together with your
-        property type and location.
-      </p>
-    ),
-  },
-  {
-    heading: "Compare Costs and Potential Savings",
-    body: (
-      <p>
-        Your assessment compares indicative system costs with what you
-        currently spend on electricity and generator fuel, so you can see
-        potential savings and payback.
-      </p>
-    ),
-    link: { to: "/sample-results", label: "See a sample assessment result" },
-  },
-  {
-    heading: "Your Next Steps: Installers and Financing",
-    body: (
-      <p>
-        After your assessment you can explore introductions to vetted
-        installers, subject to suitability and availability, and look at
-        financing options offered through third-party partners.
-      </p>
-    ),
-    link: { to: "/matched-installers", label: "Learn about vetted installers" },
-  },
-];
 
 type ApplianceCatalogItem = {
   kind: string;
@@ -3645,17 +3594,6 @@ function Assesement() {
               </div>
             </div>
           </div>
-        </section>
-
-        <section className="container-fluid px-lg-4 pb-4">
-          <SeoContentBlock
-            sections={ASSESSMENT_SEO_SECTIONS}
-            disclaimer={ASSESSMENT_DISCLAIMER}
-            cta={{
-              label: "Start Free Assessment",
-              href: "#ass-field-propertyType",
-            }}
-          />
         </section>
       </div>
     </div>

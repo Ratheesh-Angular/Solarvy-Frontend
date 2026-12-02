@@ -12,54 +12,11 @@ import {
   type BlogSummary,
 } from "../lib/blogApi";
 import "../css/blog.css";
-import SeoContentBlock, {
-  type SeoContentSection,
-} from "../components/SeoContentBlock";
 import { getSeoPage } from "../seo/seoPages";
 
 const PAGE_SIZE = 9;
 
 const BLOG_SEO = getSeoPage("/blog");
-
-const BLOG_SEO_SECTIONS: SeoContentSection[] = [
-  {
-    heading: "Solar Costs",
-    body: (
-      <p>
-        Guides on what drives the cost of a solar system in Nigeria and how to
-        read the numbers in a quote.
-      </p>
-    ),
-  },
-  {
-    heading: "Battery and Inverter Sizing",
-    body: (
-      <p>
-        Practical help working out how much battery storage and inverter
-        capacity your home or business may need.
-      </p>
-    ),
-  },
-  {
-    heading: "Generator Comparisons",
-    body: (
-      <p>
-        Comparisons of generator running costs against solar and battery
-        options over time.
-      </p>
-    ),
-  },
-  {
-    heading: "Installer Selection",
-    body: (
-      <p>
-        What to ask and check before choosing an installer, and how to compare
-        proposals.
-      </p>
-    ),
-    link: { to: "/start-assessment", label: "Start your free assessment" },
-  },
-];
 
 function BlogCard({ post }: { post: BlogSummary }) {
   return (
@@ -339,11 +296,6 @@ export default function BlogList() {
               </div>
             </aside>
           </div>
-
-          <SeoContentBlock
-            sections={BLOG_SEO_SECTIONS}
-            cta={{ label: "Start Your Free Assessment", to: "/start-assessment" }}
-          />
         </div>
       </div>
     </div>

@@ -430,7 +430,7 @@ export default function ChatbotWidget() {
         <div className="sv-chatbot-messages" ref={listRef} aria-live="polite">
           {showWelcome && (
             <div className="sv-chatbot-welcome">
-              <strong>Hi — how can I help?</strong>
+              <strong>Hi, how can I help you today?</strong>
               <p>
                 Assessment, solar questions, financing, or installers.
               </p>
@@ -595,7 +595,7 @@ export default function ChatbotWidget() {
           </button>
         </form>
         <p className="sv-chatbot-footnote">
-          Guidance only — not a site survey.{" "}
+          Guidance only - not a site survey.{" "}
           <Link to="/privacy-policy" onClick={() => setOpen(false)}>
             Privacy
           </Link>
