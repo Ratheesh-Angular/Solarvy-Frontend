@@ -1,17 +1,14 @@
 import BlogHero from "../components/BlogHero";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import "../css/blog.css";
 import "../css/static-pages.css";
 
 function PrivacyPolicy() {
   return (
     <div className="static-page blog-page">
-      <PageSeo
-        title="Privacy Policy | SolarVy"
-        description="How SolarVy collects, uses, stores, shares and protects personal information."
-        path="/privacy-policy"
-      />
+      <PageSeo {...seoProps("/privacy-policy")} />
       <div className="full-body-color">
         <BlogHero
           title="Privacy Policy"

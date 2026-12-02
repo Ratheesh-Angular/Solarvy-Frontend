@@ -8,6 +8,7 @@ import {
 import estimateIcon from "../assets/estimate.png";
 import { getAssessment } from "../lib/assessmentApi";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -329,11 +330,7 @@ function FinancingEnquiry() {
 
   return (
     <div>
-      <PageSeo
-        title="Review & Send Financing Enquiry | SolarVy"
-        description="Check your financing request, project information and the details that will be shared with your selected financing provider before you submit."
-        path="/financing-enquiry"
-      />
+      <PageSeo {...seoProps("/financing-enquiry")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">

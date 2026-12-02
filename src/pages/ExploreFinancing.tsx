@@ -8,6 +8,7 @@ import { getExcelCatalogs } from "../lib/excelApi";
 import { matchNigeriaState } from "../lib/geolocation";
 import { NIGERIA_STATE_LABELS } from "../lib/nigeriaStates";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -430,11 +431,7 @@ function ExploreFinancing() {
 
   return (
     <div>
-      <PageSeo
-        title="Explore Financing | SolarVy"
-        description="Tell us how you would prefer to fund your recommended energy system and SolarVy can help identify potentially suitable financing routes."
-        path="/explore-financing"
-      />
+      <PageSeo {...seoProps("/explore-financing")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">

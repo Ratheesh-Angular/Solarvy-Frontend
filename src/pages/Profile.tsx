@@ -8,6 +8,7 @@ import NigeriaPhoneInput, {
   toNigeriaE164,
 } from "../components/NigeriaPhoneInput";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import FeedbackToast from "../components/FeedbackToast";
 import SolarvyLoader from "../components/SolarvyLoader";
 import { useAuth, type AuthUser } from "../context/AuthContext";
@@ -318,11 +319,7 @@ function Profile() {
 
   return (
     <div className="full-body-color profile-page">
-      <PageSeo
-        title="Profile | SolarVy"
-        description="Manage your personal information and account details."
-        path="/profile"
-      />
+      <PageSeo {...seoProps("/profile")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <SolarvyLoader open={saving} message="Saving profile..." />
 

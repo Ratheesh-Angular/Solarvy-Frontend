@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender-blogs.mjs",
+    "build": "vite build && node scripts/prerender-pages.mjs && node scripts/prerender-blogs.mjs",
+    "prerender:pages": "node scripts/prerender-pages.mjs",
     "prerender:blogs": "node scripts/prerender-blogs.mjs",
     "lint": "eslint .",
     "test:geo": "node scripts/test-geolocation-matching.mjs",

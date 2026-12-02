@@ -20,7 +20,12 @@ export default function UpcomingPage({
 
   return (
     <div className="static-page blog-page">
-      <PageSeo title={pageTitle} description={description} path={path} />
+      <PageSeo
+        title={pageTitle}
+        description={description}
+        path={path}
+        robots="noindex, follow"
+      />
       <div className="full-body-color">
         <BlogHero
           title={title}

@@ -26,6 +26,7 @@ import {
 } from "recharts";
 import MarketingNav from "../components/MarketingNav";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import { useAuth } from "../context/AuthContext";
 import {
   financingStatusLabel,
@@ -1034,11 +1035,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="pw-page">
-      <PageSeo
-        title="Projects | SolarVy"
-        description="Track your assessments, installers, financing, and follow-up requests in one SolarVy project space."
-        path="/projects"
-      />
+      <PageSeo {...seoProps("/projects")} />
 
       <section className="hero d-flex align-items-center ass-bannr py-4">
         <div className="overlay"></div>

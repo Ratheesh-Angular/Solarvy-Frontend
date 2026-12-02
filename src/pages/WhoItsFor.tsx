@@ -3,15 +3,71 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
+
+const WHO_ITS_FOR_SEO = getSeoPage("/who-its-for");
+
+const WHO_ITS_FOR_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "Solar for Homes",
+    body: (
+      <p>
+        Households dealing with high electricity bills, generator costs or
+        frequent outages can use Solarvy to understand the solar, inverter and
+        battery capacity their home may need.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Assess your home" },
+  },
+  {
+    heading: "Offices and Small Businesses",
+    body: (
+      <p>
+        Offices and small businesses can compare their current energy spending
+        with possible solar and backup power options to plan more reliable
+        operations.
+      </p>
+    ),
+  },
+  {
+    heading: "Hotels and Hospitality",
+    body: (
+      <p>
+        Hotels depend on uninterrupted power for guests and operations. Solarvy
+        helps assess energy demand and options for reducing reliance on
+        generators.
+      </p>
+    ),
+  },
+  {
+    heading: "Schools",
+    body: (
+      <p>
+        Schools can estimate their energy needs and explore solar and backup
+        power options that support teaching hours and facilities.
+      </p>
+    ),
+  },
+  {
+    heading: "Larger Commercial Properties",
+    body: (
+      <p>
+        Factories, hospitals and larger commercial buildings can use Solarvy for
+        an early indicative view of energy requirements before commissioning
+        detailed engineering studies.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Assess your property" },
+  },
+];
 
 function WhoItsFor() {
   return (
     <div>
-      <PageSeo
-        title="Who It's For | SolarVy"
-        description="Solarvy is built for homes, hospitals, factories, and commercial buildings that need clearer solar and backup planning."
-        path="/who-its-for"
-      />
+      <PageSeo {...seoProps("/who-its-for")} />
       <div className="full-body-color who-its-for-page">
         <section className="hero d-flex align-items-center ass-bannr ">
           <div className="overlay"></div>
@@ -22,15 +78,11 @@ function WhoItsFor() {
               <div className="nav-bottom-section row align-items-center home-page">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page ">
-                    Built for real energy users, not just <br />
-                    one type of customer
+                    {WHO_ITS_FOR_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    Solarvy is designed for people and organisations dealing
-                    with real energy decisions — from households planning backup
-                    power to businesses trying to reduce diesel use and
-                    facilities that need stronger reliability.
+                    {WHO_ITS_FOR_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -295,6 +347,13 @@ function WhoItsFor() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="container-fluid px-lg-4 pb-4">
+          <SeoContentBlock
+            sections={WHO_ITS_FOR_SEO_SECTIONS}
+            cta={{ label: "Assess Your Property", to: "/start-assessment" }}
+          />
         </section>
       </div>
     </div>

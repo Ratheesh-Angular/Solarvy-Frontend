@@ -12,7 +12,7 @@ import linkone from "../assets/images/Link2.png";
 import linktwo from "../assets/images/Link3.png";
 import link from "../assets/images/Link1.png";
 import enery from "../assets/images/energy.png";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ApiError } from "../lib/api";
 import { createAssessmentDraft } from "../lib/assessmentApi";
 import {
@@ -29,10 +29,56 @@ import { NIGERIA_STATE_LABELS } from "../lib/nigeriaStates";
 import SolarvyLoader from "../components/SolarvyLoader";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
+import { getSeoPage, seoProps } from "../seo/seoPages";
 
 type QuickFormFieldErrors = Partial<
   Record<keyof QuickAssessmentFormData, string>
 >;
+
+const HOME_SEO = getSeoPage("/");
+
+const HOME_FAQS: { question: string; answer: string }[] = [
+  {
+    question: "What is Solarvy?",
+    answer:
+      "Solarvy is an independent Nigerian energy decision platform. It helps homes and businesses assess their energy needs, compare solar and backup power options, connect with vetted installers and explore financing options through partners. Solarvy is not the direct installer, equipment retailer or lender.",
+  },
+  {
+    question: "Is the Solarvy energy assessment free?",
+    answer:
+      "Yes. You can start a free energy assessment by answering a few questions about your property, appliances, electricity usage and generator spending.",
+  },
+  {
+    question: "How accurate are the assessment results?",
+    answer:
+      "Assessment results are preliminary estimates. Final system specifications and installation costs require professional verification and a site survey.",
+  },
+  {
+    question: "Does Solarvy install solar systems?",
+    answer:
+      "No. Solarvy helps you understand your project requirements and can facilitate introductions to vetted installation partners, subject to suitability and availability. System engineering, site survey and installation remain the responsibility of the selected professionals.",
+  },
+  {
+    question: "Can I explore solar financing through Solarvy?",
+    answer:
+      "You can explore financing options offered by third-party partners. Availability, eligibility, rates and approval are determined by the financing providers, not by Solarvy.",
+  },
+  {
+    question: "Who is Solarvy for?",
+    answer:
+      "Solarvy is for Nigerian homes, offices, hotels, schools and other businesses that want to understand their energy needs before choosing a solar or backup power system.",
+  },
+];
+
+const HOME_FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: HOME_FAQS.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
 
 function Home() {
   const navigate = useNavigate();
@@ -148,11 +194,7 @@ function Home() {
 
   return (
     <div className="menu-div ">
-      <PageSeo
-        title="SolarVy | Smart Solar & Energy Advisor"
-        description="Solarvy helps homes and businesses estimate solar size, battery storage, diesel reduction, savings, and payback before speaking to installers or committing money."
-        path="/"
-      />
+      <PageSeo {...seoProps("/")} jsonLd={HOME_FAQ_JSON_LD} />
       <SolarvyLoader
         open={isStartingAssessment}
         message="Starting your assessment..."
@@ -168,18 +210,10 @@ function Home() {
             <div className="col-12 col-lg-7">
               <div className="solar-left-area">
                 {/* TITLE */}
-                <h1 className="solar-main-title">
-                  Find The Right Solar And
-                  <br />
-                  Backup Power System For Your Building
-                </h1>
+                <h1 className="solar-main-title">{HOME_SEO.h1}</h1>
 
                 {/* DESCRIPTION */}
-                <p className="solar-main-desc">
-                  Solarvy helps homes and businesses estimate solar size,
-                  battery storage, diesel reduction, savings, and payback before
-                  speaking to installers or committing money.
-                </p>
+                <p className="solar-main-desc">{HOME_SEO.intro}</p>
 
                 {/* BUTTONS */}
                 <div className="solar-action-group">
@@ -187,7 +221,7 @@ function Home() {
                     className="solar-primary-btn"
                     onClick={() => navigate("/start-assessment")}
                   >
-                    <span>Start Free Assessment</span>
+                    <span>Start Your Free Energy Assessment</span>
 
                     <img src={bttnarrow} alt="arrow" />
                   </button>
@@ -532,7 +566,7 @@ function Home() {
           <div className="row g-4">
             <div className="col-lg-4 col-md-6">
               <div className="usecase-card">
-                <img src={link} alt="" className="boxs-img" />
+                <img src={link} alt="" className="boxs-img" loading="lazy" />
 
                 <div className="p-4">
                   <h4 className="head-blue-left">Homes</h4>
@@ -546,7 +580,7 @@ function Home() {
 
             <div className="col-lg-4 col-md-6">
               <div className="usecase-card">
-                <img src={linkone} alt="" className="boxs-img" />
+                <img src={linkone} alt="" className="boxs-img" loading="lazy" />
 
                 <div className="p-4">
                   <h4 className="head-blue-left">Hospitals</h4>
@@ -560,7 +594,7 @@ function Home() {
 
             <div className="col-lg-4 col-md-6">
               <div className="usecase-card">
-                <img src={linktwo} alt="" className="boxs-img" />
+                <img src={linktwo} alt="" className="boxs-img" loading="lazy" />
 
                 <div className="p-4">
                   <h4 className="head-blue-left">Factories</h4>
@@ -574,12 +608,104 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <section className="home-seo-section">
+        <div className="container">
+          <div className="row g-4">
+            <div className="col-md-6">
+              <div className="home-seo-card">
+                <h2 className="home-seo-heading">Understand Your Energy Needs</h2>
+                <p>
+                  Share your property type, location, electricity bill,
+                  appliances and generator spending. Solarvy turns these inputs
+                  into an indicative view of your energy demand and where your
+                  energy money currently goes.
+                </p>
+                <Link className="home-seo-link" to="/start-assessment">
+                  Start your free energy assessment
+                </Link>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="home-seo-card">
+                <h2 className="home-seo-heading">
+                  Compare Solar, Battery and Backup Power Options
+                </h2>
+                <p>
+                  See indicative solar, inverter and battery sizes for your
+                  property, alongside estimated costs and potential savings
+                  compared with relying on a generator or the grid alone.
+                  Results are preliminary estimates that need professional
+                  verification and a site survey.
+                </p>
+                <Link className="home-seo-link" to="/sample-results">
+                  See a sample assessment result
+                </Link>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="home-seo-card">
+                <h2 className="home-seo-heading">
+                  Connect With Vetted Solar Installers
+                </h2>
+                <p>
+                  Once you understand your requirements, Solarvy can facilitate
+                  introductions to vetted installation partners, subject to
+                  suitability and availability. Solarvy does not install systems
+                  itself.
+                </p>
+                <Link className="home-seo-link" to="/matched-installers">
+                  Learn about vetted solar installers
+                </Link>
+              </div>
+            </div>
+            <div className="col-md-6">
+              <div className="home-seo-card">
+                <h2 className="home-seo-heading">
+                  Explore Solar Financing Options
+                </h2>
+                <p>
+                  If you prefer to spread the cost, you can explore financing
+                  options offered by third-party partners. Availability,
+                  eligibility, rates and approval are determined by the
+                  financing providers.
+                </p>
+                <Link className="home-seo-link" to="/start-assessment">
+                  Start with an assessment
+                </Link>
+              </div>
+            </div>
+          </div>
+          <p className="home-seo-howlink">
+            New to Solarvy? See{" "}
+            <Link to="/how-it-works">how Solarvy works</Link> from assessment to
+            installation.
+          </p>
+        </div>
+      </section>
+
+      <section className="home-faq-section">
+        <div className="container">
+          <h2 className="head-nor">Frequently Asked Questions</h2>
+          <div className="home-faq-list">
+            {HOME_FAQS.map((faq) => (
+              <details key={faq.question} className="home-faq-item">
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section>
         <div className="hero-section">
           <div className="overlay-wrapper">
             <div className="overlay-card">
               <div>
-                <h1>Start With A Simple Assessment</h1>
+                <h2 className="overlay-card-title">
+                  Start With A Simple Assessment
+                </h2>
 
                 <p>
                   Estimate the solar, battery, and hybrid system suited to your

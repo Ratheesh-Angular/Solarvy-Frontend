@@ -5,6 +5,7 @@ import OtpInput from "../components/OtpInput";
 import SolarvyLoader from "../components/SolarvyLoader";
 import FeedbackToast from "../components/FeedbackToast";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import { useFeedbackToast } from "../hooks/useFeedbackToast";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../lib/api";
@@ -247,11 +248,7 @@ function Login() {
 
   return (
     <div className="auth-page">
-      <PageSeo
-        title="Log in | SolarVy"
-        description="Log in to your SolarVy account with email or Google."
-        path="/login"
-      />
+      <PageSeo {...seoProps("/login")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <SolarvyLoader open={busy} message={loaderMessage} />
 

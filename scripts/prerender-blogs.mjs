@@ -15,6 +15,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
+import { loadSeoConfig, readShellTemplate } from "./seo-shared.mjs";
 
 const SITE_ORIGIN = "https://www.solarvy.ng";
 const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
@@ -124,7 +125,7 @@ function headTags({
     `<meta data-prerender property="og:description" content="${d}" />`,
     `<meta data-prerender property="og:url" content="${escapeHtml(canonical)}" />`,
     `<meta data-prerender property="og:image" content="${escapeHtml(image)}" />`,
-    `<meta data-prerender property="og:locale" content="en_US" />`,
+    `<meta data-prerender property="og:locale" content="en_NG" />`,
   ];
   if (imageAlt) {
     tags.push(`<meta data-prerender property="og:image:alt" content="${escapeHtml(imageAlt)}" />`);
@@ -250,12 +251,11 @@ function renderArticle(template, blog, apiBase) {
   return renderPage(template, head, body);
 }
 
-function renderListing(template, blogs, apiBase) {
+function renderListing(template, blogs, apiBase, seo) {
   const url = `${SITE_ORIGIN}/blog`;
-  const description =
-    "Practical guides on solar sizing, battery storage, diesel reduction, savings, and choosing the right installer — from the SolarVy team.";
+  const description = seo.description;
   const head = headTags({
-    title: "Solar Energy Blog | SolarVy",
+    title: seo.title,
     description,
     canonical: url,
     jsonLd: {
@@ -287,8 +287,8 @@ function renderListing(template, blogs, apiBase) {
 
   const body = `
 <nav aria-label="Breadcrumb"><a href="/">Home</a> / Blog</nav>
-<h1>SolarVy Blog</h1>
-<p>${escapeHtml(description)}</p>
+<h1>${escapeHtml(seo.h1)}</h1>
+<p>${escapeHtml(seo.intro)}</p>
 <ul>${items}
 </ul>`;
 
@@ -296,11 +296,13 @@ function renderListing(template, blogs, apiBase) {
 }
 
 async function buildSitemap(blogs) {
+  // dist/sitemap.xml is generated from src/seo/seoPages.json by prerender-pages.mjs (preferred);
+  // fall back to the static public/sitemap.xml if that script did not run.
   let source;
   try {
-    source = await readFile(path.join(root, "public", "sitemap.xml"), "utf8");
-  } catch {
     source = await readFile(path.join(distDir, "sitemap.xml"), "utf8");
+  } catch {
+    source = await readFile(path.join(root, "public", "sitemap.xml"), "utf8");
   }
 
   const staticEntries = (source.match(/<url>[\s\S]*?<\/url>/g) || []).filter((entry) => {
@@ -347,11 +349,13 @@ async function main() {
 
   let template;
   try {
-    template = await readFile(path.join(distDir, "index.html"), "utf8");
+    template = await readShellTemplate();
   } catch {
     warn("dist/index.html not found; run `vite build` first. Skipping blog prerender.");
     return;
   }
+  const seoConfig = await loadSeoConfig();
+  const blogSeo = seoConfig.pages["/blog"];
 
   let feed;
   try {
@@ -371,7 +375,7 @@ async function main() {
   });
 
   await mkdir(path.join(distDir, "blog"), { recursive: true });
-  await writeFile(path.join(distDir, "blog", "index.html"), renderListing(template, blogs, apiBase), "utf8");
+  await writeFile(path.join(distDir, "blog", "index.html"), renderListing(template, blogs, apiBase, blogSeo), "utf8");
 
   for (const blog of blogs) {
     const dir = path.join(distDir, "blog", blog.slug);

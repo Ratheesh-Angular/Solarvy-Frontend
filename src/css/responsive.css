@@ -58,7 +58,8 @@
     padding: 35px;
   }
 
-  .overlay-card h1 {
+  .overlay-card h1,
+  .overlay-card .overlay-card-title {
     font-size: 36px;
   }
 

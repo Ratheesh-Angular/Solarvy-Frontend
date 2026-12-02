@@ -8,6 +8,7 @@ import {
 import estimateIcon from "../assets/estimate.png";
 import { getAssessment } from "../lib/assessmentApi";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -266,11 +267,7 @@ function FinancingStatus() {
 
   return (
     <div>
-      <PageSeo
-        title="Project Financing Status | SolarVy"
-        description="Track the financing enquiry connected to your SolarVy energy project, from submission through provider review to your decision."
-        path="/financing-status"
-      />
+      <PageSeo {...seoProps("/financing-status")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">

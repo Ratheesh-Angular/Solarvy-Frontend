@@ -9,6 +9,10 @@ import helpDeskIcon from "../assets/help-desk.png";
 import uploadIcon from "../assets/upload.png";
 import "../css/MatchedInstallers.css";
 import PageSeo from "../components/PageSeo";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -18,6 +22,67 @@ import { useFeedbackToast } from "../hooks/useFeedbackToast";
 import { getAssessment, recalculateAssessment } from "../lib/assessmentApi";
 import type { AssessmentResults } from "../types/assessment";
 import { trackCtaClick, trackEvent } from "../lib/visitorTracking";
+
+const MATCHED_INSTALLERS_SEO = getSeoPage("/matched-installers");
+
+// TODO(client): confirm the "vetting" wording below reflects the documented installer
+// vetting process before launch (client guide: vetting claims must match actual processes).
+const MATCHED_INSTALLERS_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "Why Installer Selection Matters",
+    body: (
+      <p>
+        The installer you choose affects system design, equipment quality,
+        installation standards and after-sales support. Understanding your own
+        energy needs first helps you judge proposals more confidently.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Start your free assessment" },
+  },
+  {
+    heading: "How Matching Works",
+    body: (
+      <p>
+        Solarvy uses your assessment, including your location, indicative
+        system size and project details, to identify installation partners that
+        may suit your project. Introductions are subject to suitability and
+        availability.
+      </p>
+    ),
+  },
+  {
+    heading: "What Installer Vetting Covers",
+    body: (
+      <p>
+        Solarvy facilitates introductions to installation partners it has
+        vetted. Vetting is intended to give you more confidence before you
+        engage, but you should still review each proposal and ask for the
+        installer’s credentials and references.
+      </p>
+    ),
+  },
+  {
+    heading: "After an Introduction",
+    body: (
+      <p>
+        Once introduced, the installer contacts you to discuss your project.
+        Final system engineering, site survey, pricing and installation are the
+        responsibility of the installer you select.
+      </p>
+    ),
+  },
+  {
+    heading: "Questions Before Accepting a Quote",
+    body: (
+      <p>
+        Ask what equipment is included, how the system was sized, what
+        warranties apply and what the timeline is. If you already have a
+        proposal, Solarvy can help you understand its assumptions.
+      </p>
+    ),
+    link: { to: "/expert-review", label: "Get your solar quote reviewed" },
+  },
+];
 
 type SnapshotItem = { label: string; value: string };
 
@@ -346,11 +411,7 @@ function MatchedInstallers() {
 
   return (
     <div>
-      <PageSeo
-        title="Matched Installers | SolarVy"
-        description="Review installer matches aligned to your Solarvy project size, location, and budget range."
-        path="/matched-installers"
-      />
+      <PageSeo {...seoProps("/matched-installers")} />
       <SolarvyLoader
         open={isLoading}
         message="Loading matched installers..."
@@ -365,13 +426,11 @@ function MatchedInstallers() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page ">
-                    Your matched installers
+                    {MATCHED_INSTALLERS_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-2 ass-page-two">
-                    These installers match your project using your location,
-                    system size, project cost, and the savings and payback
-                    calculated from your results.
+                    {MATCHED_INSTALLERS_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -781,6 +840,16 @@ function MatchedInstallers() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="container-fluid px-lg-4 px-3 pb-4">
+          <SeoContentBlock
+            sections={MATCHED_INSTALLERS_SEO_SECTIONS}
+            cta={{
+              label: "Start an Assessment to Explore Installer Matches",
+              to: "/start-assessment",
+            }}
+          />
         </section>
       </div>
 

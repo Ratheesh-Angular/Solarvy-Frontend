@@ -10,6 +10,7 @@ import scheduleIcon from "../assets/finance-icons/schedule.png";
 import percentageIcon from "../assets/finance-icons/percentage.png";
 import { getAssessment } from "../lib/assessmentApi";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -242,11 +243,7 @@ function FinancingPartners() {
 
   return (
     <div>
-      <PageSeo
-        title="Financing Partners | SolarVy"
-        description="Review financing partners that may support your selected financing route and compare their indicative requirements."
-        path="/financing-partners"
-      />
+      <PageSeo {...seoProps("/financing-partners")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">

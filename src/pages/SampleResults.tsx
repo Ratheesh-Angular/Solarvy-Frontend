@@ -3,15 +3,67 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
+
+const SAMPLE_RESULTS_SEO = getSeoPage("/sample-results");
+
+const SAMPLE_RESULTS_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "Estimated Energy Requirements",
+    body: (
+      <p>
+        Your assessment starts from an estimate of how much energy your property
+        uses, built from your electricity bill, appliances or custom equipment.
+      </p>
+    ),
+  },
+  {
+    heading: "Solar and Battery Capacity",
+    body: (
+      <p>
+        Results show indicative solar panel capacity, inverter size and battery
+        storage for your property, such as the hybrid solar and battery setup
+        shown in this example.
+      </p>
+    ),
+  },
+  {
+    heading: "Cost Comparisons",
+    body: (
+      <p>
+        Compare indicative annual costs for grid-only, grid and generator, solar
+        and grid, and solar with battery options side by side.
+      </p>
+    ),
+  },
+  {
+    heading: "Savings and Payback",
+    body: (
+      <p>
+        See potential annual savings and a simple payback estimate so you can
+        judge whether an investment is worth exploring further.
+      </p>
+    ),
+  },
+  {
+    heading: "Next Steps",
+    body: (
+      <p>
+        After your own assessment, you can explore introductions to vetted
+        installers and financing options through partners.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Start your free assessment" },
+  },
+];
 
 function SampleResults() {
   return (
     <div>
-      <PageSeo
-        title="Sample Results | SolarVy"
-        description="Preview a sample Solarvy energy assessment with indicative system size, storage, cost, and payback."
-        path="/sample-results"
-      />
+      <PageSeo {...seoProps("/sample-results")} />
       <div className="full-body-color sample-results-page">
         <section className="hero d-flex align-items-center ass-bannr ">
           <div className="overlay"></div>
@@ -22,13 +74,11 @@ function SampleResults() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page sample-results-banner-text">
-                    See what you'll get
+                    {SAMPLE_RESULTS_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    This page shows the kind of output Solarvy can generate
-                    after a user completes the assessment. It should make the
-                    product feel real, practical, and worth trying.
+                    {SAMPLE_RESULTS_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -356,6 +406,14 @@ function SampleResults() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="container-fluid px-3 px-lg-4 pb-4">
+          <SeoContentBlock
+            sections={SAMPLE_RESULTS_SEO_SECTIONS}
+            disclaimer="The figures on this page are illustrative examples only. Actual outcomes depend on property details and require professional verification and a site survey."
+            cta={{ label: "Get Your Own Assessment", to: "/start-assessment" }}
+          />
         </section>
       </div>
     </div>

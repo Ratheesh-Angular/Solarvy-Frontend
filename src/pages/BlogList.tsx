@@ -12,8 +12,54 @@ import {
   type BlogSummary,
 } from "../lib/blogApi";
 import "../css/blog.css";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage } from "../seo/seoPages";
 
 const PAGE_SIZE = 9;
+
+const BLOG_SEO = getSeoPage("/blog");
+
+const BLOG_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "Solar Costs",
+    body: (
+      <p>
+        Guides on what drives the cost of a solar system in Nigeria and how to
+        read the numbers in a quote.
+      </p>
+    ),
+  },
+  {
+    heading: "Battery and Inverter Sizing",
+    body: (
+      <p>
+        Practical help working out how much battery storage and inverter
+        capacity your home or business may need.
+      </p>
+    ),
+  },
+  {
+    heading: "Generator Comparisons",
+    body: (
+      <p>
+        Comparisons of generator running costs against solar and battery
+        options over time.
+      </p>
+    ),
+  },
+  {
+    heading: "Installer Selection",
+    body: (
+      <p>
+        What to ask and check before choosing an installer, and how to compare
+        proposals.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Start your free assessment" },
+  },
+];
 
 function BlogCard({ post }: { post: BlogSummary }) {
   return (
@@ -140,14 +186,14 @@ export default function BlogList() {
     [popular],
   );
 
-  const seoTitle = category ? `${category} Articles | SolarVy Blog` : "Solar Energy Blog | SolarVy";
+  const seoTitle = category ? `${category} Articles | SolarVy Blog` : BLOG_SEO.title;
   const canonicalPath = "/blog";
 
   return (
     <div className="blog-page">
       <PageSeo
         title={seoTitle}
-        description="Practical guides on solar sizing, battery storage, diesel reduction, savings, and choosing the right installer — from the SolarVy team."
+        description={BLOG_SEO.description}
         path={canonicalPath}
         noindex={Boolean(q) || page > 1}
         jsonLd={{
@@ -160,8 +206,8 @@ export default function BlogList() {
       />
       <div className="full-body-color">
         <BlogHero
-          title="SolarVy Blog"
-          subtitle="Clear, practical guidance on solar, batteries, and energy savings — so you can make confident decisions before you spend."
+          title={BLOG_SEO.h1}
+          subtitle={BLOG_SEO.intro}
         >
           <form className="blog-search" role="search" onSubmit={onSearch}>
             <i className="bi bi-search" aria-hidden="true"></i>
@@ -288,11 +334,16 @@ export default function BlogList() {
                   and payback in minutes.
                 </p>
                 <Link to="/start-assessment" className="blog-cta-btn">
-                  Start Assessment <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+                  Start Your Free Assessment <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </Link>
               </div>
             </aside>
           </div>
+
+          <SeoContentBlock
+            sections={BLOG_SEO_SECTIONS}
+            cta={{ label: "Start Your Free Assessment", to: "/start-assessment" }}
+          />
         </div>
       </div>
     </div>

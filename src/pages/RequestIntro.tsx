@@ -15,6 +15,10 @@ import {
   saveSavedContact,
 } from "../lib/savedContact";
 import PageSeo from "../components/PageSeo";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -25,6 +29,32 @@ import type {
   AssessmentFormData,
   AssessmentResults,
 } from "../types/assessment";
+
+const REQUEST_INTRO_SEO = getSeoPage("/request-intro");
+
+const REQUEST_INTRO_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "What Happens Next",
+    body: (
+      <p>
+        After you submit, your project details are sent to the installer you
+        selected, where a suitable installation partner is available. The
+        installer then contacts you to discuss your project.
+      </p>
+    ),
+    link: { to: "/matched-installers", label: "Back to vetted solar installers" },
+  },
+  {
+    heading: "Consent and Information Sharing",
+    body: (
+      <p>
+        Your details are shared only with the selected installer, for the
+        purpose of responding to your project enquiry. Introductions are
+        subject to partner availability.
+      </p>
+    ),
+  },
+];
 
 type InstallerMatch = NonNullable<
   AssessmentResults["installerMatches"]
@@ -349,11 +379,7 @@ function RequestIntro() {
 
   return (
     <div>
-      <PageSeo
-        title="Request Intro | SolarVy"
-        description="Request an introduction to matched solar installers based on your Solarvy assessment."
-        path="/request-intro"
-      />
+      <PageSeo {...seoProps("/request-intro")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">
@@ -365,12 +391,15 @@ function RequestIntro() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text start-assesement-banner-text display-5 ass-page ">
-                    Request Introduction to {installerName}
+                    {installerFromState?.installerName?.trim()
+                      ? `Request Introduction to ${installerName}`
+                      : REQUEST_INTRO_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    Send your details to this selected installer so they can
-                    contact you about your project.
+                    {installerFromState?.installerName?.trim()
+                      ? "Send your details to this selected installer so they can contact you about your project."
+                      : REQUEST_INTRO_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -701,6 +730,13 @@ function RequestIntro() {
               <span>Cancel</span>
             </button>
           </div>
+        </section>
+
+        <section className="container-fluid px-lg-4 pb-4">
+          <SeoContentBlock
+            sections={REQUEST_INTRO_SEO_SECTIONS}
+            cta={{ label: "Request Introduction", href: "#request-intro-form" }}
+          />
         </section>
       </div>
     </div>

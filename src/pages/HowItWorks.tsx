@@ -8,15 +8,83 @@ import money from "../assets/images/icon/money-bag.svg";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
+
+const HOW_IT_WORKS_SEO = getSeoPage("/how-it-works");
+
+const HOW_IT_WORKS_DISCLAIMER =
+  "Assessment results are preliminary estimates. Final system specifications and installation costs require professional verification and a site survey.";
+
+const HOW_IT_WORKS_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "Tell Us About Your Property",
+    body: (
+      <p>
+        Share your property type, location, electricity bill or appliances, and
+        what you spend on generator fuel. This is the starting point for
+        understanding how much energy you actually use.
+      </p>
+    ),
+  },
+  {
+    heading: "Receive an Indicative Assessment",
+    body: (
+      <p>
+        Solarvy estimates the solar, inverter and battery capacity your property
+        may need, based on the details you provide.
+      </p>
+    ),
+    link: { to: "/sample-results", label: "See a sample assessment" },
+  },
+  {
+    heading: "Compare Costs and Savings",
+    body: (
+      <p>
+        Review indicative system costs alongside your current energy spending to
+        understand potential savings and payback before you invest.
+      </p>
+    ),
+  },
+  {
+    heading: "Connect With Installation Partners",
+    body: (
+      <p>
+        If you want to move ahead, Solarvy can facilitate introductions to
+        vetted installation partners, subject to suitability and availability.
+      </p>
+    ),
+    link: { to: "/matched-installers", label: "Learn about vetted installers" },
+  },
+  {
+    heading: "Explore Financing",
+    body: (
+      <p>
+        You can explore financing options offered through third-party partners.
+        Availability, eligibility, rates and approval are determined by the
+        financing providers.
+      </p>
+    ),
+  },
+  {
+    heading: "Decide With Confidence",
+    body: (
+      <p>
+        Solarvy gives you clearer information to compare proposals. Final system
+        engineering, site survey and installation remain the responsibility of
+        the professionals you select.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Start your free assessment" },
+  },
+];
 
 function HowItWorks() {
   return (
     <div className="how-it-works-page">
-      <PageSeo
-        title="How It Works | SolarVy"
-        description="See how Solarvy turns your energy data into solar sizing, battery storage, savings estimates, and a clear next step."
-        path="/how-it-works"
-      />
+      <PageSeo {...seoProps("/how-it-works")} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr ">
           <div className="overlay"></div>
@@ -27,14 +95,11 @@ function HowItWorks() {
               <div className="nav-bottom-section row align-items-center home-page">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page how-it-works-banner-text">
-                    Get a tailored energy solution in minutes
+                    {HOW_IT_WORKS_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    Solarvy turns your bill, appliance data, or custom equipment
-                    inputs into a clear energy plan. It combines technical and
-                    financial logic so users can understand what system they
-                    need and what value it is likely to deliver.
+                    {HOW_IT_WORKS_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -318,6 +383,14 @@ function HowItWorks() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="container-fluid px-lg-4 pb-4">
+          <SeoContentBlock
+            sections={HOW_IT_WORKS_SEO_SECTIONS}
+            disclaimer={HOW_IT_WORKS_DISCLAIMER}
+            cta={{ label: "Start Your Free Assessment", to: "/start-assessment" }}
+          />
         </section>
       </div>
     </div>

@@ -12,6 +12,7 @@ import depositIcon from "../assets/finance-icons/deposit.png";
 import estimateIcon from "../assets/estimate.png";
 import { getAssessment } from "../lib/assessmentApi";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -244,11 +245,7 @@ function FinancingOptions() {
 
   return (
     <div>
-      <PageSeo
-        title="Financing Options | SolarVy"
-        description="Review potential financing routes for your recommended energy system, based on your SolarVy assessment and financing preferences."
-        path="/financing-options"
-      />
+      <PageSeo {...seoProps("/financing-options")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">

@@ -19,6 +19,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/expert-review": "Expert Review",
   "/request-intro": "Request Intro",
   "/explore-financing": "Explore Financing",
+  "/solar-financing": "Solar Financing",
   "/financing-options": "Financing Options",
   "/financing-partners": "Financing Partners",
   "/financing-enquiry": "Review & Send",

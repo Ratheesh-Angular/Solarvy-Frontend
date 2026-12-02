@@ -87,6 +87,60 @@ import type {
   LoadTableRow,
   TemplatePrefillRow,
 } from "../types/assessment";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
+
+const ASSESSMENT_SEO = getSeoPage("/start-assessment");
+
+const ASSESSMENT_DISCLAIMER =
+  "Assessment results are preliminary estimates. Final system specifications and installation costs require professional verification and a site survey.";
+
+const ASSESSMENT_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "What You’ll Get From Your Free Assessment",
+    body: (
+      <p>
+        An indicative estimate of the solar panel capacity, inverter size and
+        battery storage your property may need, based on your appliances,
+        electricity usage and generator spending.
+      </p>
+    ),
+  },
+  {
+    heading: "How We Estimate Your Energy Requirements",
+    body: (
+      <p>
+        Solarvy estimates your energy demand from your electricity bill,
+        standard appliances or custom equipment you enter, together with your
+        property type and location.
+      </p>
+    ),
+  },
+  {
+    heading: "Compare Costs and Potential Savings",
+    body: (
+      <p>
+        Your assessment compares indicative system costs with what you
+        currently spend on electricity and generator fuel, so you can see
+        potential savings and payback.
+      </p>
+    ),
+    link: { to: "/sample-results", label: "See a sample assessment result" },
+  },
+  {
+    heading: "Your Next Steps: Installers and Financing",
+    body: (
+      <p>
+        After your assessment you can explore introductions to vetted
+        installers, subject to suitability and availability, and look at
+        financing options offered through third-party partners.
+      </p>
+    ),
+    link: { to: "/matched-installers", label: "Learn about vetted installers" },
+  },
+];
 
 type ApplianceCatalogItem = {
   kind: string;
@@ -2103,11 +2157,7 @@ function Assesement() {
 
   return (
     <div>
-      <PageSeo
-        title="Start Assessment | SolarVy"
-        description="Start a free Solarvy energy assessment to estimate solar size, battery storage, savings, and payback for your building."
-        path="/start-assessment"
-      />
+      <PageSeo {...seoProps("/start-assessment")} />
       <SolarvyLoader
         open={loaderOpen || (!isSlowApi && isApiBusy)}
         message={loaderMessage}
@@ -2125,12 +2175,11 @@ function Assesement() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text start-assesement-banner-text display-5 ass-page ">
-                    Energy Assessment
+                    {ASSESSMENT_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    Plan the right solar, battery, and hybrid system for your
-                    building. Enter your details and get an instant estimate.
+                    {ASSESSMENT_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -3596,6 +3645,17 @@ function Assesement() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="container-fluid px-lg-4 pb-4">
+          <SeoContentBlock
+            sections={ASSESSMENT_SEO_SECTIONS}
+            disclaimer={ASSESSMENT_DISCLAIMER}
+            cta={{
+              label: "Start Free Assessment",
+              href: "#ass-field-propertyType",
+            }}
+          />
         </section>
       </div>
     </div>

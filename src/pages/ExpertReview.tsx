@@ -10,6 +10,10 @@ import {
   saveSavedContact,
 } from "../lib/savedContact";
 import PageSeo from "../components/PageSeo";
+import SeoContentBlock, {
+  type SeoContentSection,
+} from "../components/SeoContentBlock";
+import { getSeoPage, seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -21,6 +25,63 @@ import {
 } from "../lib/geolocation";
 import { ensureTrackingSession } from "../lib/visitorTracking";
 import type { AssessmentResults } from "../types/assessment";
+
+const EXPERT_REVIEW_SEO = getSeoPage("/expert-review");
+
+const EXPERT_REVIEW_SEO_SECTIONS: SeoContentSection[] = [
+  {
+    heading: "What an Expert Review Covers",
+    body: (
+      <p>
+        A review looks at the assumptions behind a proposed system, such as
+        load estimates, solar capacity, inverter and battery sizing, and how the
+        quoted cost relates to what is being offered. The scope depends on the
+        review service currently available.
+      </p>
+    ),
+  },
+  {
+    heading: "Understanding System Components",
+    body: (
+      <p>
+        Solar panels, inverters, batteries and mounting each affect cost and
+        performance. Understanding what each component does helps you judge
+        whether a proposal fits your needs.
+      </p>
+    ),
+  },
+  {
+    heading: "Comparing Quotations",
+    body: (
+      <p>
+        Quotes can differ in system size, equipment brands, warranties and what
+        is included. Comparing like-for-like helps you avoid choosing on price
+        alone.
+      </p>
+    ),
+    link: { to: "/matched-installers", label: "Connect with vetted installers" },
+  },
+  {
+    heading: "Common Quote Mistakes",
+    body: (
+      <p>
+        Watch for undersized or oversized systems, unclear battery capacity,
+        missing items such as installation or protection equipment, and
+        assumptions that do not match your actual usage.
+      </p>
+    ),
+    link: { to: "/start-assessment", label: "Estimate your needs first" },
+  },
+  {
+    heading: "Requesting a Review",
+    body: (
+      <p>
+        Share your quote or project details using the form above. Reviews are
+        subject to the service currently available.
+      </p>
+    ),
+  },
+];
 
 type InstallerMatch = NonNullable<
   AssessmentResults["installerMatches"]
@@ -235,11 +296,7 @@ function ExpertReview() {
 
   return (
     <div>
-      <PageSeo
-        title="Expert Review | SolarVy"
-        description="Request an expert review of your Solarvy assessment for clearer recommendations before you buy or install."
-        path="/expert-review"
-      />
+      <PageSeo {...seoProps("/expert-review")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">
@@ -253,13 +310,13 @@ function ExpertReview() {
                   <h1 className="bannr-text start-assesement-banner-text display-5 ass-page ">
                     {selectedInstallerName
                       ? `Expert Review for ${selectedInstallerName}`
-                      : "Request Expert System Review"}
+                      : EXPERT_REVIEW_SEO.h1}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
                     {selectedInstallerName
                       ? `Upload your quote or project details related to ${selectedInstallerName} for an independent technical review by Solarvy engineers.`
-                      : "Upload your installer quote or project details for an independent technical review by Solarvy engineers."}
+                      : EXPERT_REVIEW_SEO.intro}
                   </p>
                 </div>
               </div>
@@ -580,6 +637,13 @@ function ExpertReview() {
               </span>
             </button>
           </div>
+        </section>
+
+        <section className="container-fluid px-lg-4 pb-4">
+          <SeoContentBlock
+            sections={EXPERT_REVIEW_SEO_SECTIONS}
+            cta={{ label: "Request a Review", href: "#expert-review-form" }}
+          />
         </section>
       </div>
     </div>

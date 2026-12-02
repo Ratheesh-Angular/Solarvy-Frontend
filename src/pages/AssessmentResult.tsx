@@ -25,6 +25,7 @@ import FeedbackToast from "../components/FeedbackToast";
 import QuoteUploadModal from "../components/QuoteUploadModal";
 import SolarvyLoader from "../components/SolarvyLoader";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import { useFeedbackToast } from "../hooks/useFeedbackToast";
@@ -417,12 +418,7 @@ function AssesementResult() {
 
   return (
     <div>
-      <PageSeo
-        title="Assessment Results | SolarVy"
-        description="Your Solarvy assessment results with recommended system sizing, savings, and payback."
-        path="/assessment-result"
-        noindex
-      />
+      <PageSeo {...seoProps("/assessment-result")} />
       <SolarvyLoader
         open={isLoadingResults}
         message="Loading your assessment results..."

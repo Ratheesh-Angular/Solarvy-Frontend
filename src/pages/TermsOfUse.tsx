@@ -2,17 +2,14 @@ import { Link } from "react-router-dom";
 import BlogHero from "../components/BlogHero";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import "../css/blog.css";
 import "../css/static-pages.css";
 
 function TermsOfUse() {
   return (
     <div className="static-page blog-page">
-      <PageSeo
-        title="Terms of Use | SolarVy"
-        description="Terms of Use governing access to and use of the SolarVy website, energy assessment tools, and related services."
-        path="/terms-of-use"
-      />
+      <PageSeo {...seoProps("/terms-of-use")} />
       <div className="full-body-color">
         <BlogHero
           title="Terms of Use"

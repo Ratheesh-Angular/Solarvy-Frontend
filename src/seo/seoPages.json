@@ -1,0 +1,171 @@
+{
+  "siteOrigin": "https://www.solarvy.ng",
+  "defaultLastmod": "2026-12-02",
+  "pages": {
+    "/": {
+      "title": "Solar Assessment, Installers & Financing | Solarvy Nigeria",
+      "description": "Find the right solar and backup power system in Nigeria. Assess your energy needs, compare costs, connect with vetted installers and explore financing options.",
+      "h1": "Find the Right Solar and Backup Power System for Your Home or Business",
+      "intro": "Solarvy helps Nigerians understand their energy needs, estimate suitable solar and battery systems, compare costs and savings, connect with vetted installers, and explore financing options before investing.",
+      "sitemap": { "changefreq": "weekly", "priority": "1.0" }
+    },
+    "/start-assessment": {
+      "title": "Free Solar Assessment in Nigeria | Solarvy",
+      "description": "Estimate the solar panels, inverter and battery capacity your property may need. Compare indicative costs and explore vetted installers and financing options.",
+      "h1": "Find Out What Solar and Backup Power System You Need",
+      "intro": "Answer a few questions about your property, appliances, electricity usage and generator spending. Solarvy provides an indicative assessment to help you understand potential solar, inverter and battery requirements.",
+      "sitemap": { "changefreq": "weekly", "priority": "0.9" }
+    },
+    "/how-it-works": {
+      "title": "How Solarvy Works | Solar Assessment to Installation",
+      "description": "See how Solarvy helps you assess energy needs, compare solar options, understand costs, connect with vetted installers and explore financing in Nigeria.",
+      "h1": "From Energy Assessment to a More Informed Solar Decision",
+      "intro": "Solarvy supports informed energy decisions from initial assessment through potential installer and financing introductions. Final system engineering, site survey and installation remain the responsibility of the selected professionals.",
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" }
+    },
+    "/who-its-for": {
+      "title": "Solar for Homes & Businesses in Nigeria | Solarvy",
+      "description": "Explore solar and backup power options for Nigerian homes, offices, hotels, schools and businesses. Understand your needs before choosing a system.",
+      "h1": "Smarter Energy Decisions for Homes and Businesses",
+      "intro": "Whether you manage a household or a business, Solarvy helps you evaluate energy requirements and possible solar and backup power options.",
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" }
+    },
+    "/matched-installers": {
+      "title": "Connect With Vetted Solar Installers in Nigeria | Solarvy",
+      "description": "Looking for a solar installer in Nigeria? Solarvy helps you clarify your energy needs and connect with vetted installation partners for suitable projects.",
+      "h1": "Connect With Vetted Solar Installers in Nigeria",
+      "intro": "Solarvy helps customers understand their project requirements before facilitating introductions to vetted installation partners, subject to suitability and availability.",
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" }
+    },
+    "/expert-review": {
+      "title": "Solar Quote & System Review in Nigeria | Solarvy",
+      "description": "Get help understanding solar system proposals, inverter and battery sizing, quoted costs and key assumptions before committing to an installation.",
+      "h1": "Understand Your Solar Quote Before You Commit",
+      "intro": "Solarvy can help you evaluate the assumptions and components in a proposed system, subject to the review service currently available.",
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" }
+    },
+    "/sample-results": {
+      "title": "Sample Solar Assessment Results | Solarvy Nigeria",
+      "description": "Preview a Solarvy energy assessment, including indicative system sizing, battery storage, cost comparisons and potential savings.",
+      "h1": "See What Your Solarvy Energy Assessment Could Show",
+      "intro": "Explore illustrative assessment outputs and see how system size, energy costs and savings estimates may be presented. Actual outcomes depend on property details and professional verification.",
+      "sitemap": { "changefreq": "monthly", "priority": "0.8" }
+    },
+    "/blog": {
+      "title": "Solar Costs, Batteries & Energy Guides Nigeria | Solarvy",
+      "description": "Explore practical Nigerian solar guides covering system costs, battery sizing, generator savings, installer selection and energy planning.",
+      "h1": "Solar and Energy Guides for Nigeria",
+      "intro": "Practical guides to help Nigerian homes and businesses understand energy choices, costs and system requirements.",
+      "sitemap": { "changefreq": "weekly", "priority": "0.8" }
+    },
+    "/request-intro": {
+      "title": "Request a Solar Installer Introduction | Solarvy",
+      "description": "Ready to explore installation? Request an introduction to a suitable vetted solar installer through Solarvy, subject to partner availability.",
+      "h1": "Request an Introduction to a Solar Installer",
+      "intro": "Provide your project details and consent to an appropriate introduction where a suitable installation partner is available.",
+      "robots": "noindex, follow"
+    },
+    "/solar-financing": {
+      "title": "Solar Financing Options in Nigeria | Solarvy",
+      "description": "Explore solar financing options in Nigeria through Solarvy’s financing partners. Learn about potential payment structures and eligibility requirements.",
+      "h1": "Explore Financing Options for Your Solar Project",
+      "intro": "Learn about potential financing pathways through third-party partners. Availability, eligibility, rates and approval are determined by financing providers.",
+      "gated": "VITE_ENABLE_SOLAR_FINANCING_PAGE",
+      "sitemap": { "changefreq": "monthly", "priority": "0.7" }
+    },
+    "/about": {
+      "title": "About Us | SolarVy",
+      "description": "SolarVy is an independent energy intelligence platform helping homes and businesses make smarter energy decisions.",
+      "h1": "About SolarVy",
+      "intro": "Smarter energy decisions start with better information."
+    },
+    "/contact": {
+      "title": "Contact Us | SolarVy",
+      "description": "Send your contact details so we can help you with your energy project.",
+      "h1": "Contact SolarVy",
+      "intro": "Send your contact details so we can help you with your energy project."
+    },
+    "/terms-of-use": {
+      "title": "Terms of Use | SolarVy",
+      "description": "Terms of Use governing access to and use of the SolarVy website, energy assessment tools, and related services.",
+      "h1": "Terms of Use",
+      "intro": "Please read these terms carefully before using SolarVy."
+    },
+    "/privacy-policy": {
+      "title": "Privacy Policy | SolarVy",
+      "description": "How SolarVy collects, uses, stores, shares and protects personal information.",
+      "h1": "Privacy Policy",
+      "intro": "SolarVy respects your privacy and is committed to protecting your personal information."
+    },
+    "/assessment-result": {
+      "title": "Assessment Results | SolarVy",
+      "description": "Your Solarvy assessment results with recommended system sizing, savings, and payback.",
+      "h1": "Your Assessment Results",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/explore-financing": {
+      "title": "Explore Financing | SolarVy",
+      "description": "Tell us how you would prefer to fund your recommended energy system and SolarVy can help identify potentially suitable financing routes.",
+      "h1": "Explore Financing",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/financing-options": {
+      "title": "Financing Options | SolarVy",
+      "description": "Review potential financing routes for your recommended energy system, based on your SolarVy assessment and financing preferences.",
+      "h1": "Financing Options",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/financing-partners": {
+      "title": "Financing Partners | SolarVy",
+      "description": "Review financing partners that may support your selected financing route and compare their indicative requirements.",
+      "h1": "Financing Partners",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/financing-enquiry": {
+      "title": "Review & Send Financing Enquiry | SolarVy",
+      "description": "Check your financing request, project information and the details that will be shared with your selected financing provider before you submit.",
+      "h1": "Review and Send Your Financing Enquiry",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/financing-status": {
+      "title": "Project Financing Status | SolarVy",
+      "description": "Track the financing enquiry connected to your SolarVy energy project, from submission through provider review to your decision.",
+      "h1": "Project Financing Status",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/login": {
+      "title": "Log in | SolarVy",
+      "description": "Log in to your SolarVy account with email or Google.",
+      "h1": "Log in",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/signup": {
+      "title": "Sign up | SolarVy",
+      "description": "Create your SolarVy account with email verification or Google.",
+      "h1": "Sign up",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/profile": {
+      "title": "Profile | SolarVy",
+      "description": "Manage your personal information and account details.",
+      "h1": "Profile",
+      "intro": "",
+      "robots": "noindex, follow"
+    },
+    "/projects": {
+      "title": "Projects | SolarVy",
+      "description": "Track your assessments, installers, financing, and follow-up requests in one SolarVy project space.",
+      "h1": "Projects",
+      "intro": "",
+      "robots": "noindex, follow"
+    }
+  }
+}

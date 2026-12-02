@@ -34,6 +34,7 @@ import FinancingOptions from "./pages/FinancingOptions.tsx";
 import FinancingPartners from "./pages/FinancingPartners.tsx";
 import FinancingEnquiry from "./pages/FinancingEnquiry.tsx";
 import FinancingStatus from "./pages/FinancingStatus.tsx";
+import SolarFinancing from "./pages/SolarFinancing.tsx";
 import BlogList from "./pages/BlogList.tsx";
 import BlogDetail from "./pages/BlogDetail.tsx";
 import About from "./pages/About.tsx";
@@ -79,6 +80,7 @@ import FeatureGatedPage from "./components/FeatureGatedPage.tsx";
 import {
   ENABLE_PROFILE_PAGE,
   ENABLE_PROJECTS_PAGE,
+  ENABLE_SOLAR_FINANCING_PAGE,
 } from "./lib/featureFlags.ts";
 import "./css/admin/index.css";
 import "./css/auth-pages.css";
@@ -190,6 +192,16 @@ function App() {
             <Route path="/matched-installers" element={<MatchedInstallers />} />
             <Route path="/expert-review" element={<ExpertReview />} />
             <Route path="/request-intro" element={<RequestIntro />} />
+            <Route
+              path="/solar-financing"
+              element={
+                ENABLE_SOLAR_FINANCING_PAGE ? (
+                  <SolarFinancing />
+                ) : (
+                  <Navigate to="/" replace />
+                )
+              }
+            />
             <Route path="/explore-financing" element={<ExploreFinancing />} />
             <Route path="/financing-options" element={<FinancingOptions />} />
             <Route path="/financing-partners" element={<FinancingPartners />} />

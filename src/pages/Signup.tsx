@@ -9,6 +9,7 @@ import OtpInput from "../components/OtpInput";
 import SolarvyLoader from "../components/SolarvyLoader";
 import FeedbackToast from "../components/FeedbackToast";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import { useFeedbackToast } from "../hooks/useFeedbackToast";
 import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../lib/api";
@@ -293,11 +294,7 @@ function Signup() {
 
   return (
     <div className="auth-page">
-      <PageSeo
-        title="Sign up | SolarVy"
-        description="Create your SolarVy account with email verification or Google."
-        path="/signup"
-      />
+      <PageSeo {...seoProps("/signup")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <SolarvyLoader open={busy} message={loaderMessage} />
 

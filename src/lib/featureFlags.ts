@@ -19,6 +19,16 @@ export const ENABLE_PROFILE_PAGE =
   !import.meta.env.PROD;
 
 /**
+ * Public /solar-financing page. PUBLICATION GATE: enabled in dev; off in production
+ * (the route redirects to the homepage and the page is excluded from the sitemap and
+ * prerender) until the client approves the financing partner details, claims and
+ * eligibility wording and VITE_ENABLE_SOLAR_FINANCING_PAGE=true is set at build time.
+ */
+export const ENABLE_SOLAR_FINANCING_PAGE =
+  parseEnvFlag(import.meta.env.VITE_ENABLE_SOLAR_FINANCING_PAGE) ??
+  !import.meta.env.PROD;
+
+/**
  * Customer projects workspace. Enabled in dev; off in production until
  * VITE_ENABLE_PROJECTS_PAGE=true is set at build time.
  */

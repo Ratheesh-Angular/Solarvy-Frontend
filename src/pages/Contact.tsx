@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import sunone from "../assets/images/icon/sun.svg";
 import sunthree from "../assets/images/icon/sun1.svg";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -65,11 +66,7 @@ function Contact() {
 
   return (
     <div className="static-page">
-      <PageSeo
-        title="Contact Us | SolarVy"
-        description="Send your contact details so we can help you with your energy project."
-        path="/contact"
-      />
+      <PageSeo {...seoProps("/contact")} />
       <FeedbackToast toast={toast} onClose={clearToast} />
       <div className="full-body-color">
         <section className="hero d-flex align-items-center ass-bannr py-4">

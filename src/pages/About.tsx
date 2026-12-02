@@ -2,17 +2,14 @@ import { Link } from "react-router-dom";
 import BlogHero from "../components/BlogHero";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PageSeo from "../components/PageSeo";
+import { seoProps } from "../seo/seoPages";
 import "../css/blog.css";
 import "../css/static-pages.css";
 
 function About() {
   return (
     <div className="static-page blog-page">
-      <PageSeo
-        title="About Us | SolarVy"
-        description="SolarVy is an independent energy intelligence platform helping homes and businesses make smarter energy decisions."
-        path="/about"
-      />
+      <PageSeo {...seoProps("/about")} />
       <div className="full-body-color">
         <BlogHero
           title="About SolarVy"
