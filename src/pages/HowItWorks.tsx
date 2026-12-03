@@ -8,9 +8,7 @@ import money from "../assets/images/icon/money-bag.svg";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
-import { getSeoPage, seoProps } from "../seo/seoPages";
-
-const HOW_IT_WORKS_SEO = getSeoPage("/how-it-works");
+import { seoProps } from "../seo/seoPages";
 
 function HowItWorks() {
   return (
@@ -26,11 +24,14 @@ function HowItWorks() {
               <div className="nav-bottom-section row align-items-center home-page">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page how-it-works-banner-text">
-                    {HOW_IT_WORKS_SEO.h1}
+                    Get a tailored energy solution in minutes
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    {HOW_IT_WORKS_SEO.intro}
+                    Solarvy turns your bill, appliance data, or custom equipment
+                    inputs into a clear energy plan. It combines technical and
+                    financial logic so users can understand what system they
+                    need and what value it is likely to deliver.
                   </p>
                 </div>
               </div>

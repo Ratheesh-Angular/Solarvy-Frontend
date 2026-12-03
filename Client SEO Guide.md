@@ -18,10 +18,10 @@ The user-provided crawled HTML for /start-assessment shows two <title> tags, a c
 1. Homepage
 URL: https://www.solarvy.ng/
 Primary keyword: Solar and backup power solutions Nigeria
-SEO title: Solar Assessment, Installers & Financing | Solarvy Nigeria
+SEO title: Solar Assessment, Installers & Financing | Solarvy 
 Meta description: Find the right solar and backup power system in Nigeria. Assess your energy needs, compare costs, connect with vetted installers and explore financing options.
 Canonical: https://www.solarvy.ng/
-Open Graph title: Solar Assessment, Installers & Financing | Solarvy Nigeria
+Open Graph title: Solar Assessment, Installers & Financing | Solarvy 
 Open Graph URL: https://www.solarvy.ng/
 Visible H1: Find the Right Solar and Backup Power System for Your Home or Business
 Introductory copy: Solarvy helps Nigerians understand their energy needs, estimate suitable solar and battery systems, compare costs and savings, connect with vetted installers, and explore financing options before investing.
@@ -97,10 +97,10 @@ Internal links: /start-assessment, /matched-installers
 7. Sample Results
 URL: https://www.solarvy.ng/sample-results
 Primary keyword: Solar assessment example Nigeria
-SEO title: Sample Solar Assessment Results | Solarvy Nigeria
+SEO title: Sample Solar Assessment Results | Solarvy 
 Meta description: Preview a Solarvy energy assessment, including indicative system sizing, battery storage, cost comparisons and potential savings.
 Canonical: https://www.solarvy.ng/sample-results
-Open Graph title: Sample Solar Assessment Results | Solarvy Nigeria
+Open Graph title: Sample Solar Assessment Results | Solarvy 
 Open Graph URL: https://www.solarvy.ng/sample-results
 Visible H1: See What Your Solarvy Energy Assessment Could Show
 Introductory copy: Explore illustrative assessment outputs and see how system size, energy costs and savings estimates may be presented. Actual outcomes depend on property details and professional verification.

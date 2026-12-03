@@ -10,7 +10,7 @@ import {
   saveSavedContact,
 } from "../lib/savedContact";
 import PageSeo from "../components/PageSeo";
-import { getSeoPage, seoProps } from "../seo/seoPages";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -22,8 +22,6 @@ import {
 } from "../lib/geolocation";
 import { ensureTrackingSession } from "../lib/visitorTracking";
 import type { AssessmentResults } from "../types/assessment";
-
-const EXPERT_REVIEW_SEO = getSeoPage("/expert-review");
 
 type InstallerMatch = NonNullable<
   AssessmentResults["installerMatches"]
@@ -252,13 +250,13 @@ function ExpertReview() {
                   <h1 className="bannr-text start-assesement-banner-text display-5 ass-page ">
                     {selectedInstallerName
                       ? `Expert Review for ${selectedInstallerName}`
-                      : EXPERT_REVIEW_SEO.h1}
+                      : "Request Expert System Review"}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
                     {selectedInstallerName
                       ? `Upload your quote or project details related to ${selectedInstallerName} for an independent technical review by Solarvy engineers.`
-                      : EXPERT_REVIEW_SEO.intro}
+                      : "Upload your installer quote or project details for an independent technical review by Solarvy engineers."}
                   </p>
                 </div>
               </div>

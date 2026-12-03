@@ -9,7 +9,7 @@ import helpDeskIcon from "../assets/help-desk.png";
 import uploadIcon from "../assets/upload.png";
 import "../css/MatchedInstallers.css";
 import PageSeo from "../components/PageSeo";
-import { getSeoPage, seoProps } from "../seo/seoPages";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -20,7 +20,6 @@ import { getAssessment, recalculateAssessment } from "../lib/assessmentApi";
 import type { AssessmentResults } from "../types/assessment";
 import { trackCtaClick, trackEvent } from "../lib/visitorTracking";
 
-const MATCHED_INSTALLERS_SEO = getSeoPage("/matched-installers");
 type SnapshotItem = { label: string; value: string };
 
 type MatchedInstallersLocationState = {
@@ -363,11 +362,13 @@ function MatchedInstallers() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page ">
-                    {MATCHED_INSTALLERS_SEO.h1}
+                    Your matched installers
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-2 ass-page-two">
-                    {MATCHED_INSTALLERS_SEO.intro}
+                    These installers match your project using your location,
+                    system size, project cost, and the savings and payback
+                    calculated from your results.
                   </p>
                 </div>
               </div>

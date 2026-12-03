@@ -104,7 +104,8 @@ function headTags(siteOrigin, route, entry) {
 }
 
 const BODY_STYLE =
-  '<style data-prerender>.seo-prerender{max-width:760px;margin:0 auto;padding:32px 20px;font-family:Poppins,system-ui,sans-serif;color:#1a2259;line-height:1.6}.seo-prerender a{color:#174c90}</style>';
+  // Crawler-only content: visually hidden (not display:none) so it never flashes before the app mounts.
+  '<style data-prerender>.seo-prerender{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}</style>';
 
 function bodyHtml(entry) {
   const indexable = (entry.robots || DEFAULT_ROBOTS).startsWith("index");

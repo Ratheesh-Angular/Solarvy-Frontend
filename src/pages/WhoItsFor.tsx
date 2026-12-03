@@ -3,9 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
-import { getSeoPage, seoProps } from "../seo/seoPages";
-
-const WHO_ITS_FOR_SEO = getSeoPage("/who-its-for");
+import { seoProps } from "../seo/seoPages";
 
 function WhoItsFor() {
   return (
@@ -21,11 +19,15 @@ function WhoItsFor() {
               <div className="nav-bottom-section row align-items-center home-page">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page ">
-                    {WHO_ITS_FOR_SEO.h1}
+                    Built for real energy users, not just <br />
+                    one type of customer
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    {WHO_ITS_FOR_SEO.intro}
+                    Solarvy is designed for people and organisations dealing
+                    with real energy decisions — from households planning backup
+                    power to businesses trying to reduce diesel use and
+                    facilities that need stronger reliability.
                   </p>
                 </div>
               </div>

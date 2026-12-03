@@ -29,13 +29,11 @@ import { NIGERIA_STATE_LABELS } from "../lib/nigeriaStates";
 import SolarvyLoader from "../components/SolarvyLoader";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
-import { getSeoPage, seoProps } from "../seo/seoPages";
+import { seoProps } from "../seo/seoPages";
 
 type QuickFormFieldErrors = Partial<
   Record<keyof QuickAssessmentFormData, string>
 >;
-
-const HOME_SEO = getSeoPage("/");
 
 function Home() {
   const navigate = useNavigate();
@@ -167,10 +165,18 @@ function Home() {
             <div className="col-12 col-lg-7">
               <div className="solar-left-area">
                 {/* TITLE */}
-                <h1 className="solar-main-title">{HOME_SEO.h1}</h1>
+                <h1 className="solar-main-title">
+                  Find The Right Solar And
+                  <br />
+                  Backup Power System For Your Building
+                </h1>
 
                 {/* DESCRIPTION */}
-                <p className="solar-main-desc">{HOME_SEO.intro}</p>
+                <p className="solar-main-desc">
+                  Solarvy helps homes and businesses estimate solar size,
+                  battery storage, diesel reduction, savings, and payback before
+                  speaking to installers or committing money.
+                </p>
 
                 {/* BUTTONS */}
                 <div className="solar-action-group">
@@ -178,7 +184,7 @@ function Home() {
                     className="solar-primary-btn"
                     onClick={() => navigate("/start-assessment")}
                   >
-                    <span>Start Your Free Energy Assessment</span>
+                    <span>Start Free Assessment</span>
 
                     <img src={bttnarrow} alt="arrow" />
                   </button>

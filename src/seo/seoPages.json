@@ -3,7 +3,7 @@
   "defaultLastmod": "2026-12-02",
   "pages": {
     "/": {
-      "title": "Solar Assessment, Installers & Financing | Solarvy Nigeria",
+      "title": "Solar Assessment, Installers & Financing | Solarvy",
       "description": "Find the right solar and backup power system in Nigeria. Assess your energy needs, compare costs, connect with vetted installers and explore financing options.",
       "h1": "Find the Right Solar and Backup Power System for Your Home or Business",
       "intro": "Solarvy helps Nigerians understand their energy needs, estimate suitable solar and battery systems, compare costs and savings, connect with vetted installers, and explore financing options before investing.",
@@ -45,7 +45,7 @@
       "sitemap": { "changefreq": "monthly", "priority": "0.7" }
     },
     "/sample-results": {
-      "title": "Sample Solar Assessment Results | Solarvy Nigeria",
+      "title": "Sample Solar Assessment Results | Solarvy",
       "description": "Preview a Solarvy energy assessment, including indicative system sizing, battery storage, cost comparisons and potential savings.",
       "h1": "See What Your Solarvy Energy Assessment Could Show",
       "intro": "Explore illustrative assessment outputs and see how system size, energy costs and savings estimates may be presented. Actual outcomes depend on property details and professional verification.",

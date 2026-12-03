@@ -15,7 +15,7 @@ import {
   saveSavedContact,
 } from "../lib/savedContact";
 import PageSeo from "../components/PageSeo";
-import { getSeoPage, seoProps } from "../seo/seoPages";
+import { seoProps } from "../seo/seoPages";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
 import FeedbackToast from "../components/FeedbackToast";
@@ -26,8 +26,6 @@ import type {
   AssessmentFormData,
   AssessmentResults,
 } from "../types/assessment";
-
-const REQUEST_INTRO_SEO = getSeoPage("/request-intro");
 
 type InstallerMatch = NonNullable<
   AssessmentResults["installerMatches"]
@@ -364,15 +362,12 @@ function RequestIntro() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text start-assesement-banner-text display-5 ass-page ">
-                    {installerFromState?.installerName?.trim()
-                      ? `Request Introduction to ${installerName}`
-                      : REQUEST_INTRO_SEO.h1}
+                    Request Introduction to {installerName}
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    {installerFromState?.installerName?.trim()
-                      ? "Send your details to this selected installer so they can contact you about your project."
-                      : REQUEST_INTRO_SEO.intro}
+                    Send your details to this selected installer so they can
+                    contact you about your project.
                   </p>
                 </div>
               </div>

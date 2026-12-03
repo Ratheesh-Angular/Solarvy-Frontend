@@ -163,8 +163,8 @@ export default function BlogList() {
       />
       <div className="full-body-color">
         <BlogHero
-          title={BLOG_SEO.h1}
-          subtitle={BLOG_SEO.intro}
+          title="SolarVy Blog"
+          subtitle="Clear, practical guidance on solar, batteries, and energy savings — so you can make confident decisions before you spend."
         >
           <form className="blog-search" role="search" onSubmit={onSearch}>
             <i className="bi bi-search" aria-hidden="true"></i>
@@ -291,7 +291,7 @@ export default function BlogList() {
                   and payback in minutes.
                 </p>
                 <Link to="/start-assessment" className="blog-cta-btn">
-                  Start Your Free Assessment <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
+                  Start Assessment <i className="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </Link>
               </div>
             </aside>

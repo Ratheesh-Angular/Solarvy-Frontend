@@ -3,9 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import Breadcrumbs from "../components/Breadcrumbs";
-import { getSeoPage, seoProps } from "../seo/seoPages";
-
-const SAMPLE_RESULTS_SEO = getSeoPage("/sample-results");
+import { seoProps } from "../seo/seoPages";
 
 function SampleResults() {
   return (
@@ -21,11 +19,13 @@ function SampleResults() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page sample-results-banner-text">
-                    {SAMPLE_RESULTS_SEO.h1}
+                    See what you'll get
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    {SAMPLE_RESULTS_SEO.intro}
+                    This page shows the kind of output Solarvy can generate
+                    after a user completes the assessment. It should make the
+                    product feel real, practical, and worth trying.
                   </p>
                 </div>
               </div>

@@ -87,9 +87,7 @@ import type {
   LoadTableRow,
   TemplatePrefillRow,
 } from "../types/assessment";
-import { getSeoPage, seoProps } from "../seo/seoPages";
-
-const ASSESSMENT_SEO = getSeoPage("/start-assessment");
+import { seoProps } from "../seo/seoPages";
 
 type ApplianceCatalogItem = {
   kind: string;
@@ -2124,11 +2122,12 @@ function Assesement() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text start-assesement-banner-text display-5 ass-page ">
-                    {ASSESSMENT_SEO.h1}
+                    Energy Assessment
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two">
-                    {ASSESSMENT_SEO.intro}
+                    Plan the right solar, battery, and hybrid system for your
+                    building. Enter your details and get an instant estimate.
                   </p>
                 </div>
               </div>
