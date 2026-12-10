@@ -57,6 +57,14 @@ function saveSessionId(id: string) {
   }
 }
 
+function clearSessionId() {
+  try {
+    localStorage.removeItem(CHAT_SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 function ChatIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -306,6 +314,18 @@ export default function ChatbotWidget() {
     );
   }, [sendMessage]);
 
+  const clearChat = useCallback(() => {
+    setMessages([]);
+    setMode(null);
+    setInput("");
+    setSuggestedReplies([]);
+    setMissingFields([]);
+    setReadyToComplete(false);
+    setLastFailedMessage(null);
+    setSessionId(null);
+    clearSessionId();
+  }, []);
+
   const handleComplete = useCallback(async () => {
     const id = draftId ?? draftBridge?.draftId;
     if (!id || isCompleting) return;
@@ -390,6 +410,16 @@ export default function ChatbotWidget() {
                 : "FAQ · assessment help · next steps"}
             </p>
           </div>
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              className="sv-chatbot-header-clear"
+              aria-label="Clear chat"
+              onClick={clearChat}
+            >
+              Clear
+            </button>
+          )}
           <button
             type="button"
             className="sv-chatbot-header-close"
@@ -419,7 +449,7 @@ export default function ChatbotWidget() {
               className={`sv-chatbot-mode${mode === "assessment" ? " is-active" : ""}`}
               disabled={isSending}
               onClick={() => {
-                if (mode !== "assessment") startAssessmentMode();
+                if (mode !== "assessment") setMode("assessment");
               }}
             >
               Help with my assessment

@@ -1144,11 +1144,10 @@ function Assesement() {
     const q = Number(item.qty) || 0;
     const h = Number(item.hours) || 0;
     const p = Number(item.power) || 0;
-    // Custom_Equipment Excel: Watts × Load_Factor × Qty × Hours / 1000 (LF is 0–100).
-    // Appliance uses duty as 0–1 fraction (UI stores percent).
+    // Excel Load_Factor / duty is 0–1; UI stores percent for both custom and appliance.
     const lf =
       inputMethod === "custom"
-        ? Number(item.loadFactorPct) || 0
+        ? (Number(item.loadFactorPct) || 0) / 100
         : (item.loadFactorPct ?? 100) / 100;
     const live = (q * h * p * lf) / 1000;
     return live.toFixed(2);
