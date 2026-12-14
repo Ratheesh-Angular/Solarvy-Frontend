@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -41,6 +42,7 @@ import About from "./pages/About.tsx";
 import Contact from "./pages/Contact.tsx";
 import TermsOfUse from "./pages/TermsOfUse.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import CookiePolicy from "./pages/CookiePolicy.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import AdminUsers from "./pages/AdminUsers.tsx";
@@ -68,6 +70,7 @@ import AdminPermissionRoute from "./components/AdminPermissionRoute.tsx";
 import AdminUsersRoles from "./pages/AdminUsersRoles.tsx";
 import AdminDataManagement from "./pages/AdminDataManagement.tsx";
 import VisitorTracker from "./components/VisitorTracker.tsx";
+import CookieConsentBanner from "./components/CookieConsentBanner.tsx";
 import ChatbotWidget from "./components/ChatbotWidget.tsx";
 import { SHOW_CHATBOT_ICON } from "./lib/adminNav.ts";
 import { AuthProvider } from "./context/AuthContext.tsx";
@@ -82,8 +85,16 @@ import {
   ENABLE_PROJECTS_PAGE,
   ENABLE_SOLAR_FINANCING_PAGE,
 } from "./lib/featureFlags.ts";
+import { bootstrapGtmConsent } from "./lib/loadGtm.ts";
 import "./css/admin/index.css";
 import "./css/auth-pages.css";
+
+function GtmConsentBootstrap() {
+  useEffect(() => {
+    bootstrapGtmConsent();
+  }, []);
+  return null;
+}
 
 function MainLayout() {
   return (
@@ -111,7 +122,9 @@ function App() {
       <AuthProvider>
         <AssessmentDraftBridgeProvider>
         <ScrollToTop />
+        <GtmConsentBootstrap />
         <VisitorTracker />
+        <CookieConsentBanner />
         {SHOW_CHATBOT_ICON && <ChatbotWidget />}
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -252,6 +265,7 @@ function App() {
             />
             <Route path="/terms-of-use" element={<TermsOfUse />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/cookie-policy" element={<CookiePolicy />} />
           </Route>
         </Routes>
         </AssessmentDraftBridgeProvider>

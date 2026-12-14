@@ -1,5 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import {
+  hasAnalyticsConsent,
+  onCookieConsentChanged,
+} from "../lib/cookieConsent";
 import {
   ensureTrackingSession,
   trackPageLeave,
@@ -9,16 +13,25 @@ import {
 /**
  * Boots anonymous visitor session and records page views on route changes.
  * Also flushes dwell time (page_leave) when the route changes or the tab hides.
- * Skips /admin routes.
+ * Skips /admin routes and runs only when analytics cookie consent is granted.
  */
 export default function VisitorTracker() {
   const location = useLocation();
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(() =>
+    hasAnalyticsConsent(),
+  );
   const pathRef = useRef("");
   const activeMsRef = useRef(0);
   const lastTickRef = useRef(0);
   const visibleRef = useRef(
     typeof document === "undefined" ? true : document.visibilityState !== "hidden",
   );
+
+  useEffect(() => {
+    return onCookieConsentChanged((consent) => {
+      setAnalyticsAllowed(consent.analytics);
+    });
+  }, []);
 
   const accumulate = () => {
     if (visibleRef.current && lastTickRef.current) {
@@ -40,12 +53,13 @@ export default function VisitorTracker() {
   };
 
   useEffect(() => {
+    if (!analyticsAllowed) return;
     if (location.pathname.startsWith("/admin")) return;
     void ensureTrackingSession().catch(() => {});
-  }, []);
+  }, [analyticsAllowed, location.pathname]);
 
   useEffect(() => {
-    if (location.pathname.startsWith("/admin")) {
+    if (!analyticsAllowed || location.pathname.startsWith("/admin")) {
       if (pathRef.current) flushLeave();
       pathRef.current = "";
       return;
@@ -87,9 +101,9 @@ export default function VisitorTracker() {
       flushLeave();
       pathRef.current = "";
     };
-    // flushLeave reads refs only; intentional dependency on location
+    // flushLeave reads refs only; intentional dependency on location + consent
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname, location.search]);
+  }, [analyticsAllowed, location.pathname, location.search]);
 
   return null;
 }

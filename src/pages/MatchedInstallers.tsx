@@ -108,6 +108,36 @@ const MOCK_INSTALLERS: readonly InstallerMatch[] = [
   },
 ] as const;
 
+const INSTALLERS_PER_PAGE = 5;
+
+function getInstallersPaginationMeta(totalInstallers: number, page: number) {
+  if (totalInstallers === 0) {
+    return {
+      totalPages: 1,
+      safePage: 1,
+      startIndex: 0,
+      endIndex: 0,
+      showFrom: 0,
+      showTo: 0,
+    };
+  }
+  const totalPages = Math.max(
+    1,
+    Math.ceil(totalInstallers / INSTALLERS_PER_PAGE),
+  );
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const startIndex = (safePage - 1) * INSTALLERS_PER_PAGE;
+  const endIndex = Math.min(startIndex + INSTALLERS_PER_PAGE, totalInstallers);
+  return {
+    totalPages,
+    safePage,
+    startIndex,
+    endIndex,
+    showFrom: startIndex + 1,
+    showTo: endIndex,
+  };
+}
+
 type MatchAccent = "success" | "warning" | "orange" | "danger";
 
 /** Match % tiers: ≥90 green · 80–89 yellow · 70–79 orange · <70 red */
@@ -226,6 +256,7 @@ function MatchedInstallers() {
 
   const [installers, setInstallers] =
     useState<readonly InstallerMatch[]>(MOCK_INSTALLERS);
+  const [installerPage, setInstallerPage] = useState(1);
   const [projectSummary, setProjectSummary] = useState<readonly SnapshotItem[]>(
     DEFAULT_PROJECT_SUMMARY,
   );
@@ -236,6 +267,20 @@ function MatchedInstallers() {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [snapshotOpen, setSnapshotOpen] = useState(false);
   const { toast, showSuccess, clearToast } = useFeedbackToast();
+
+  const {
+    totalPages: installerTotalPages,
+    safePage: installerSafePage,
+    startIndex: installerStartIndex,
+    endIndex: installerEndIndex,
+    showFrom: installerShowFrom,
+    showTo: installerShowTo,
+  } = getInstallersPaginationMeta(installers.length, installerPage);
+  const visibleInstallers = installers.slice(
+    installerStartIndex,
+    installerEndIndex,
+  );
+  const showInstallerPagination = installers.length > INSTALLERS_PER_PAGE;
 
   const expertReviewPath = assessmentId
     ? `/expert-review?assessment=${encodeURIComponent(assessmentId)}`
@@ -275,6 +320,7 @@ function MatchedInstallers() {
   useEffect(() => {
     if (!assessmentId) {
       setInstallers(MOCK_INSTALLERS);
+      setInstallerPage(1);
       setProjectSummary(DEFAULT_PROJECT_SUMMARY);
       setIsLoading(false);
       setLoadError(null);
@@ -296,10 +342,12 @@ function MatchedInstallers() {
         if (cancelled) return;
         const matches = data.results?.installerMatches ?? [];
         setInstallers(matches);
+        setInstallerPage(1);
         setProjectSummary(buildProjectSnapshot(data.results ?? null));
       } catch {
         if (cancelled) return;
         setInstallers([]);
+        setInstallerPage(1);
         setProjectSummary(DEFAULT_PROJECT_SUMMARY);
         setLoadError("Could not load your assessment matches.");
       } finally {
@@ -429,9 +477,10 @@ function MatchedInstallers() {
                 ))}
 
               {!isLoading &&
-                installers.map((installer, index) => {
+                visibleInstallers.map((installer, index) => {
                   const accent = matchScoreAccent(installer.matchPct);
-                  const rank = installer.cardNumber ?? index + 1;
+                  const rank =
+                    installer.cardNumber ?? installerStartIndex + index + 1;
                   const primaryLabel =
                     installer.primaryCta?.trim() || "Request Introduction";
                   const secondaryLabel =
@@ -557,6 +606,40 @@ function MatchedInstallers() {
                     </article>
                   );
                 })}
+
+              {!isLoading && showInstallerPagination ? (
+                <div
+                  className="matched-installers-pagination"
+                  aria-label="Installer matches pagination"
+                >
+                  <span className="matched-installers-pagination__summary">
+                    {installerShowFrom}–{installerShowTo} of {installers.length}
+                  </span>
+                  <div className="matched-installers-pagination__controls">
+                    <button
+                      type="button"
+                      className="matched-installers-pagination__btn"
+                      disabled={installerSafePage <= 1}
+                      aria-label="Previous page"
+                      onClick={() => setInstallerPage(installerSafePage - 1)}
+                    >
+                      ‹
+                    </button>
+                    <span className="matched-installers-pagination__page">
+                      {installerSafePage}/{installerTotalPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="matched-installers-pagination__btn"
+                      disabled={installerSafePage >= installerTotalPages}
+                      aria-label="Next page"
+                      onClick={() => setInstallerPage(installerSafePage + 1)}
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             <div className="col-lg-4">

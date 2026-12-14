@@ -37,7 +37,7 @@ type FinancingPartnersLocationState = {
 };
 
 const MISSING = "—";
-const PARTNERS_PER_PAGE = 3;
+const PARTNERS_PER_PAGE = 5;
 
 function getPartnersPaginationMeta(totalPartners: number, page: number) {
   if (totalPartners === 0) {

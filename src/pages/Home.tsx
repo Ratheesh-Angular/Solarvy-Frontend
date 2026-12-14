@@ -17,6 +17,7 @@ import { ApiError } from "../lib/api";
 import { createAssessmentDraft } from "../lib/assessmentApi";
 import {
   formatIntegerWithCommas,
+  isReduceDieselObjectiveDisabled,
   parseFormattedNumber,
   quickFormToAssessmentForm,
 } from "../lib/assessmentConstants";
@@ -78,6 +79,15 @@ function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    if (
+      isReduceDieselObjectiveDisabled(quickForm.powerSetup) &&
+      quickForm.mainObjective === "Reduce Diesel Use"
+    ) {
+      setQuickForm((prev) => ({ ...prev, mainObjective: "" }));
+    }
+  }, [quickForm.powerSetup, quickForm.mainObjective]);
+
   const handleQuickFormChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
@@ -116,6 +126,11 @@ function Home() {
       errors.powerSetup = "Please select your power setup.";
     }
     if (!quickForm.mainObjective.trim()) {
+      errors.mainObjective = "Please select a main objective.";
+    } else if (
+      quickForm.mainObjective === "Reduce Diesel Use" &&
+      isReduceDieselObjectiveDisabled(quickForm.powerSetup)
+    ) {
       errors.mainObjective = "Please select a main objective.";
     }
     return errors;
@@ -158,7 +173,7 @@ function Home() {
         <div className="solar-hero-overlay"></div>
 
         <div className="container-fluid solar-hero-wrapper">
-          <MarketingNav expand="md" showBlog />
+          <MarketingNav showBlog />
 
           <div className="row solar-main-row align-items-center">
             {/* LEFT SIDE */}
@@ -299,10 +314,10 @@ function Home() {
                         <option value="" disabled hidden>
                           Select
                         </option>
+                        <option value="Grid Only">Grid Only</option>
                         <option value="Grid + Generator">
                           Grid + Generator
                         </option>
-                        <option value="Grid Only">Grid Only</option>
                         <option value="Solar + Grid">Solar + Grid</option>
                       </select>
                       {fieldErrors.powerSetup && (
@@ -325,7 +340,12 @@ function Home() {
                         <option value="" disabled hidden>
                           Select
                         </option>
-                        <option value="Reduce Diesel Use">
+                        <option
+                          value="Reduce Diesel Use"
+                          disabled={isReduceDieselObjectiveDisabled(
+                            quickForm.powerSetup,
+                          )}
+                        >
                           Reduce Diesel Use
                         </option>
                         <option value="Reduce Electricity Bills">

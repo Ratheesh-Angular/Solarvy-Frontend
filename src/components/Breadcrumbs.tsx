@@ -30,6 +30,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/profile": "Profile",
   "/terms-of-use": "Terms of Use",
   "/privacy-policy": "Privacy Policy",
+  "/cookie-policy": "Cookie Policy",
 };
 
 function withAssessment(path: string, assessmentId: string): string {

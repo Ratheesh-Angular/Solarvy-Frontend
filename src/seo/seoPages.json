@@ -97,6 +97,12 @@
       "h1": "Privacy Policy",
       "intro": "SolarVy respects your privacy and is committed to protecting your personal information."
     },
+    "/cookie-policy": {
+      "title": "Cookie Policy | SolarVy",
+      "description": "How SolarVy uses cookies and similar technologies, and how you can manage your preferences.",
+      "h1": "Cookie Policy",
+      "intro": "How SolarVy uses cookies and similar technologies on this website."
+    },
     "/assessment-result": {
       "title": "Assessment Results | SolarVy",
       "description": "Your Solarvy assessment results with recommended system sizing, savings, and payback.",

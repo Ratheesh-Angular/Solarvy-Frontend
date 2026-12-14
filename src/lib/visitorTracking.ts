@@ -1,4 +1,5 @@
 import { apiGet, apiPost, buildApiUrl } from "./api";
+import { hasAnalyticsConsent } from "./cookieConsent";
 
 export type IpGeoPayload = {
   country: string;
@@ -145,6 +146,9 @@ export async function ensureTrackingSession(extra?: {
   region?: string;
   country?: string;
 }): Promise<{ visitorId: string; sessionId: string }> {
+  if (!hasAnalyticsConsent()) {
+    return { visitorId: "", sessionId: "" };
+  }
   if (!sessionPromise) {
     sessionPromise = postTrackingSession(extra)
       .then((result) => {
@@ -203,6 +207,7 @@ export async function trackEvent(
   eventType: TrackingEventType,
   options: TrackOptions = {},
 ) {
+  if (!hasAnalyticsConsent()) return;
   try {
     const { visitorId, sessionId } = await ensureTrackingSession();
     await apiPost("/tracking/events", buildEventPayload(eventType, visitorId, sessionId, options));
@@ -216,6 +221,7 @@ export function trackEventBeacon(
   eventType: TrackingEventType,
   options: TrackOptions = {},
 ) {
+  if (!hasAnalyticsConsent()) return;
   try {
     const visitorId = getVisitorId();
     const sessionId = getSessionId();

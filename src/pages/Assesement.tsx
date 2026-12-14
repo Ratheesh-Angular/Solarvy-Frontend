@@ -55,6 +55,8 @@ import {
   createAssessmentDraft,
   getAssessment,
   getAssessmentDraft,
+  getAssessmentRecommendation,
+  getQuickSnapshotRecommendation,
   updateAssessmentDraft,
 } from "../lib/assessmentApi";
 import {
@@ -773,7 +775,8 @@ function Assesement() {
     isExtractingBill ||
     isSavingDraft ||
     isSubmitting;
-  const loaderExpectedMs = isSubmitting ? 4000 : isExtractingBill ? 6000 : 700;
+  // Submit includes Excel complete (~5s) plus AI recommendation generation (~10s).
+  const loaderExpectedMs = isSubmitting ? 14000 : isExtractingBill ? 6000 : 700;
   const {
     open: loaderOpen,
     progress: loaderProgress,
@@ -1924,6 +1927,14 @@ function Assesement() {
       const result = draftId
         ? await completeAssessmentDraft(draftId, payload)
         : await completeAssessment(payload);
+
+      // Prefetch AI copy before leaving so the results page can show it
+      // immediately (backend also background-prefetches; these calls dedupe).
+      // Failures must not block navigation — results page still has fallbacks.
+      await Promise.allSettled([
+        getAssessmentRecommendation(result.id),
+        getQuickSnapshotRecommendation(result.id),
+      ]);
 
       await finishLoader();
       navigate(`/start-assessment?assessment=${encodeURIComponent(result.id)}`, {
@@ -3219,7 +3230,7 @@ function Assesement() {
                   <div className="row g-3">
                     <div className="col-md-6">
                       <label className="form-label ass-field-label">
-                        ROOF AREA
+                        ROOF AREA (optional)
                       </label>
                       <div className="input-wrapper">
                         <input

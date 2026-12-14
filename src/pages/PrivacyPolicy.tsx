@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import BlogHero from "../components/BlogHero";
 import Breadcrumbs from "../components/Breadcrumbs";
 import PageSeo from "../components/PageSeo";
@@ -348,16 +349,21 @@ function PrivacyPolicy() {
               <h2>14. Cookies and Analytics</h2>
               <p>
                 SolarVy may use cookies and similar technologies to operate the
-                website, remember preferences, understand platform usage and
-                improve performance.
+                website, remember preferences, understand platform usage,
+                improve performance and (where you allow it) support advertising
+                tags such as Meta Pixel via Google Tag Manager.
               </p>
               <p>
-                Where required, users will be provided with appropriate cookie
-                choices.
+                Where required, SolarVy provides cookie choices through an
+                on-site banner (Accept all, Reject non-essential, or Manage
+                preferences for Analytics and Advertising). Advertising and
+                non-essential analytics default to off until you choose.
+                You can change your choice later via Cookie settings in the
+                website footer.
               </p>
               <p>
-                A separate Cookie Policy can provide more information about the
-                technologies used.
+                For more detail on categories, technologies and controls, see
+                our <Link to="/cookie-policy">Cookie Policy</Link>.
               </p>
 
               <h2>15. Children’s Privacy</h2>

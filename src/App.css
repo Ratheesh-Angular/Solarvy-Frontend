@@ -913,12 +913,11 @@ nav.navbar {
   }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 1400px) {
   .navbar-collapse {
     display: flex !important;
-
+    justify-content: flex-end;
     position: static !important;
-
     background: transparent !important;
     padding: 0;
   }
@@ -929,14 +928,8 @@ nav.navbar {
   }
 }
 
-/* Default desktop */
-.navbar-collapse {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* Mobile */
-@media (max-width: 991px) {
+/* Mobile / tablet / small laptop — hamburger panel */
+@media (max-width: 1399px) {
   .navbar-collapse {
     display: none;
     width: 100%;

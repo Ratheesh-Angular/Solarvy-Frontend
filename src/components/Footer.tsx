@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import logo from "../assets/images/logo.png";
 import { useAuth } from "../context/AuthContext";
+import { openCookiePreferences } from "../lib/cookieConsent";
 import "../App.css";
 
 function Footer() {
@@ -144,6 +145,24 @@ function Footer() {
                       onClick={() => navigate("/privacy-policy")}
                     >
                       Privacy Policy
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className="footer-link-nav"
+                      onClick={() => navigate("/cookie-policy")}
+                    >
+                      Cookie Policy
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className="footer-link-nav"
+                      onClick={() => openCookiePreferences()}
+                    >
+                      Cookie settings
                     </button>
                   </li>
                 </ul>

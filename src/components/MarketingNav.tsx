@@ -5,15 +5,57 @@ import bttnarrow from "../assets/images/btton-arrow.png";
 import ProfileMenu from "./ProfileMenu";
 import { useAuth } from "../context/AuthContext";
 
+type ExpandBreakpoint = "md" | "lg" | "xl" | "xxl";
+
 type MarketingNavProps = {
-  /** Bootstrap expand breakpoint. Home uses md; most pages use lg. */
-  expand?: "md" | "lg";
+  /** Bootstrap expand breakpoint. Default xxl keeps full nav readable on tablets/small laptops. */
+  expand?: ExpandBreakpoint;
   showBlog?: boolean;
   className?: string;
 };
 
+const EXPAND_CONFIG: Record<
+  ExpandBreakpoint,
+  {
+    expandClass: string;
+    alignClass: string;
+    mobileOnlyClass: string;
+    desktopOnlyClass: string;
+    minWidth: number;
+  }
+> = {
+  md: {
+    expandClass: "navbar-expand-md",
+    alignClass: "align-items-md-center",
+    mobileOnlyClass: "d-md-none",
+    desktopOnlyClass: "d-none d-md-flex",
+    minWidth: 768,
+  },
+  lg: {
+    expandClass: "navbar-expand-lg",
+    alignClass: "align-items-lg-center",
+    mobileOnlyClass: "d-lg-none",
+    desktopOnlyClass: "d-none d-lg-flex",
+    minWidth: 992,
+  },
+  xl: {
+    expandClass: "navbar-expand-xl",
+    alignClass: "align-items-xl-center",
+    mobileOnlyClass: "d-xl-none",
+    desktopOnlyClass: "d-none d-xl-flex",
+    minWidth: 1200,
+  },
+  xxl: {
+    expandClass: "navbar-expand-xxl",
+    alignClass: "align-items-xxl-center",
+    mobileOnlyClass: "d-xxl-none",
+    desktopOnlyClass: "d-none d-xxl-flex",
+    minWidth: 1400,
+  },
+};
+
 export default function MarketingNav({
-  expand = "lg",
+  expand = "xxl",
   showBlog = false,
   className = "",
 }: MarketingNavProps) {
@@ -21,6 +63,13 @@ export default function MarketingNav({
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
+  const {
+    expandClass,
+    alignClass,
+    mobileOnlyClass,
+    desktopOnlyClass,
+    minWidth,
+  } = EXPAND_CONFIG[expand];
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -29,13 +78,12 @@ export default function MarketingNav({
   }, []);
 
   useEffect(() => {
-    const breakpoint = expand === "md" ? 768 : 992;
     const handleResize = () => {
-      if (window.innerWidth >= breakpoint) setOpen(false);
+      if (window.innerWidth >= minWidth) setOpen(false);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [expand]);
+  }, [minWidth]);
 
   const close = () => setOpen(false);
 
@@ -44,12 +92,6 @@ export default function MarketingNav({
     close();
     navigate("/");
   };
-
-  const expandClass =
-    expand === "md" ? "navbar-expand-md" : "navbar-expand-lg";
-  const mobileOnlyClass = expand === "md" ? "d-md-none" : "d-lg-none";
-  const desktopOnlyClass =
-    expand === "md" ? "d-none d-md-flex" : "d-none d-lg-flex";
 
   return (
     <div className={`solar-top-navbar ${className}`.trim()}>
@@ -69,7 +111,7 @@ export default function MarketingNav({
         </button>
 
         <div className={`collapse navbar-collapse ${open ? "show" : ""}`}>
-          <ul className="navbar-nav ms-auto align-items-lg-center solar-nav-links">
+          <ul className={`navbar-nav ms-auto ${alignClass} solar-nav-links`}>
             <li className="nav-item">
               <Link className="nav-link" to="/how-it-works" onClick={close}>
                 How It Works
