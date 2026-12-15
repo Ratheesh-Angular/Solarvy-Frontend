@@ -1,3 +1,5 @@
+import { ENABLE_COOKIE_CONSENT } from "./featureFlags";
+
 export const COOKIE_CONSENT_KEY = "solarvy_cookie_consent";
 export const COOKIE_CONSENT_VERSION = 2;
 export const COOKIE_CONSENT_CHANGED_EVENT = "cookie-consent-changed";
@@ -80,15 +82,18 @@ export function hasCookieDecision(): boolean {
 }
 
 export function hasAnalyticsConsent(): boolean {
+  if (!ENABLE_COOKIE_CONSENT) return true;
   return getCookieConsent()?.analytics === true;
 }
 
 export function hasAdvertisingConsent(): boolean {
+  if (!ENABLE_COOKIE_CONSENT) return true;
   return getCookieConsent()?.advertising === true;
 }
 
 /** True when GTM may load (analytics or advertising granted). */
 export function hasNonEssentialConsent(): boolean {
+  if (!ENABLE_COOKIE_CONSENT) return true;
   const consent = getCookieConsent();
   return consent?.analytics === true || consent?.advertising === true;
 }

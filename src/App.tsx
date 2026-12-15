@@ -81,6 +81,7 @@ import Profile from "./pages/Profile.tsx";
 import ProjectsPage from "./pages/ProjectsPage.tsx";
 import FeatureGatedPage from "./components/FeatureGatedPage.tsx";
 import {
+  ENABLE_COOKIE_CONSENT,
   ENABLE_PROFILE_PAGE,
   ENABLE_PROJECTS_PAGE,
   ENABLE_SOLAR_FINANCING_PAGE,
@@ -124,7 +125,7 @@ function App() {
         <ScrollToTop />
         <GtmConsentBootstrap />
         <VisitorTracker />
-        <CookieConsentBanner />
+        {ENABLE_COOKIE_CONSENT && <CookieConsentBanner />}
         {SHOW_CHATBOT_ICON && <ChatbotWidget />}
         <Routes>
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -265,7 +266,16 @@ function App() {
             />
             <Route path="/terms-of-use" element={<TermsOfUse />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/cookie-policy" element={<CookiePolicy />} />
+            <Route
+              path="/cookie-policy"
+              element={
+                ENABLE_COOKIE_CONSENT ? (
+                  <CookiePolicy />
+                ) : (
+                  <Navigate to="/privacy-policy" replace />
+                )
+              }
+            />
           </Route>
         </Routes>
         </AssessmentDraftBridgeProvider>

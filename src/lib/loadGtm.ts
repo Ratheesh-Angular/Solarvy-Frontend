@@ -5,6 +5,7 @@ import {
   type CookieConsent,
 } from "./cookieConsent";
 import { applyConsentUpdate } from "./consentMode";
+import { ENABLE_COOKIE_CONSENT } from "./featureFlags";
 
 const GTM_ID = "GTM-TQ7MSVSS";
 
@@ -62,6 +63,10 @@ function syncConsentAndGtm(consent: CookieConsent) {
 
 /** Load GTM when analytics or advertising consent is granted (once per page). */
 export function loadGtmIfAllowed() {
+  if (!ENABLE_COOKIE_CONSENT) {
+    injectGtm();
+    return;
+  }
   const consent = getCookieConsent();
   if (!consent) return;
   applyConsentUpdate(consent);
@@ -72,6 +77,10 @@ export function loadGtmIfAllowed() {
 
 /** Call once from App: apply current consent and react to later changes. */
 export function bootstrapGtmConsent() {
+  if (!ENABLE_COOKIE_CONSENT) {
+    injectGtm();
+    return;
+  }
   loadGtmIfAllowed();
   if (unsubscribe) return;
   unsubscribe = onCookieConsentChanged((consent) => {

@@ -35,3 +35,11 @@ export const ENABLE_SOLAR_FINANCING_PAGE =
 export const ENABLE_PROJECTS_PAGE =
   parseEnvFlag(import.meta.env.VITE_ENABLE_PROJECTS_PAGE) ??
   !import.meta.env.PROD;
+
+/**
+ * Cookie consent banner, Cookie Policy page, and consent-gated GTM / visitor
+ * tracking. Off by default (client request). Set VITE_ENABLE_COOKIE_CONSENT=true
+ * at build time to re-enable the full consent flow.
+ */
+export const ENABLE_COOKIE_CONSENT =
+  parseEnvFlag(import.meta.env.VITE_ENABLE_COOKIE_CONSENT) ?? false;

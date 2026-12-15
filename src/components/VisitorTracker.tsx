@@ -4,6 +4,7 @@ import {
   hasAnalyticsConsent,
   onCookieConsentChanged,
 } from "../lib/cookieConsent";
+import { ENABLE_COOKIE_CONSENT } from "../lib/featureFlags";
 import {
   ensureTrackingSession,
   trackPageLeave,
@@ -13,7 +14,8 @@ import {
 /**
  * Boots anonymous visitor session and records page views on route changes.
  * Also flushes dwell time (page_leave) when the route changes or the tab hides.
- * Skips /admin routes and runs only when analytics cookie consent is granted.
+ * Skips /admin routes. When cookie consent is enabled, runs only if analytics
+ * consent is granted; otherwise tracking always runs.
  */
 export default function VisitorTracker() {
   const location = useLocation();
@@ -28,6 +30,7 @@ export default function VisitorTracker() {
   );
 
   useEffect(() => {
+    if (!ENABLE_COOKIE_CONSENT) return;
     return onCookieConsentChanged((consent) => {
       setAnalyticsAllowed(consent.analytics);
     });
