@@ -82,6 +82,7 @@ import type {
 } from "../types/assessment";
 import { seoProps } from "../seo/seoPages";
 import BillDetailsPanel from "../components/assessment/loadDetails/BillDetailsPanel";
+import { useSiteContent } from "../hooks/useSiteContent";
 import EquipmentTable from "../components/assessment/loadDetails/EquipmentTable";
 import {
   catalogFromEquipment,
@@ -196,6 +197,7 @@ const OBJECTIVE_DESCRIPTIONS: Record<string, string> = {
 };
 
 function Assesement() {
+  const { t } = useSiteContent("assessment");
   const draftBridge = useOptionalAssessmentDraftBridge();
   const draftBridgeRef = useRef(draftBridge);
   draftBridgeRef.current = draftBridge;
@@ -1587,11 +1589,10 @@ function Assesement() {
                   <div className="step-box me-3">1</div>
                   <div>
                     <h5 className="fw-bold mb-1 heading-ass">
-                      Building Information
+                      {t("building.title")}
                     </h5>
                     <p className="text-muted small mb-0 para-ass">
-                      Tell us about your property so we can tailor the
-                      assessment.
+                      {t("building.subtitle")}
                     </p>
                   </div>
                 </div>
@@ -1667,10 +1668,13 @@ function Assesement() {
                             </div>
                             <div>
                               <h6 className="template-picker-title ass-semi mb-1">
-                                {catalogs?.templatesTitle || "Templates"}
+                                {t(
+                                  "template.title",
+                                  catalogs?.templatesTitle || undefined,
+                                )}
                               </h6>
                               <p className="template-picker-subtitle para-ass mb-0">
-                                Choose the closest match for{" "}
+                                {t("template.subtitle")}{" "}
                                 <strong>{selectedProperty}</strong>
                               </p>
                             </div>
@@ -1810,11 +1814,10 @@ function Assesement() {
                   <div className="step-box me-3">2</div>
                   <div>
                     <h5 className="fw-bold mb-1 heading-ass">
-                      Current Power Setup
+                      {t("power.title")}
                     </h5>
                     <p className="text-muted small mb-0 para-ass">
-                      This helps us understand your current energy
-                      infrastructure.
+                      {t("power.subtitle")}
                     </p>
                   </div>
                 </div>
@@ -2026,10 +2029,10 @@ function Assesement() {
                   <div className="step-box me-3">3</div>
                   <div>
                     <h5 className="fw-bold mb-1 heading-ass">
-                      Choose Input Method
+                      {t("inputMethod.title")}
                     </h5>
                     <p className="text-muted small mb-0 para-ass">
-                      Pick the easiest path - no need to know technical values.
+                      {t("inputMethod.subtitle")}
                     </p>
                   </div>
                 </div>
@@ -2123,6 +2126,12 @@ function Assesement() {
                   gridTariff={gridTariff}
                   onGridTariffChange={setGridTariff}
                   error={calculateErrors.billInfo}
+                  texts={{
+                    title: t("billAi.title"),
+                    badge: t("billAi.badge"),
+                    description: t("billAi.description"),
+                    helper: t("billAi.helper"),
+                  }}
                 />
               )}
 
@@ -2136,12 +2145,10 @@ function Assesement() {
                       <div className="step-box me-3">4</div>
                       <div>
                         <h5 className="fw-bold mb-1 heading-ass">
-                          Appliance Calculator
+                          {t("appliance.title")}
                         </h5>
                         <p className="text-muted small mb-0 para-ass">
-                          Add your typical appliances to estimate your daily
-                          energy use. This is the easiest way if you don't know
-                          your kWh.{" "}
+                          {t("appliance.subtitle")}{" "}
                         </p>
                       </div>
                     </div>
@@ -2174,10 +2181,10 @@ function Assesement() {
                     <div className="step-box me-3">4</div>
                     <div>
                       <h5 className="fw-bold mb-1 heading-ass">
-                        Custom Equipment
+                        {t("custom.title")}
                       </h5>
                       <p className="text-muted small mb-0 para-ass">
-                        Upload information to match custom equipment.
+                        {t("custom.subtitle")}
                       </p>
                     </div>
                   </div>
@@ -2204,11 +2211,10 @@ function Assesement() {
                   <div className="step-box me-3 step-box-main-objective">5</div>
                   <div>
                     <h5 className="fw-bold mb-1 heading-ass">
-                      Site and Goal Inputs
+                      {t("siteGoal.title")}
                     </h5>
                     <p className="text-muted small mb-0 para-ass">
-                      These details improve the recommendation without
-                      overwhelming you
+                      {t("siteGoal.subtitle")}
                     </p>
                   </div>
                 </div>
@@ -2268,7 +2274,7 @@ function Assesement() {
                       className="text-muted small mb-0 para-ass"
                       id="ass-field-mainObjective"
                     >
-                      Main Objective
+                      {t("siteGoal.objectiveLabel")}
                     </p>
 
                     {Objectiveoptions.map((item) => {
@@ -2459,17 +2465,17 @@ function Assesement() {
                 <div className="botton-line mb-4">
                   <div className="step-item active">
                     <span className="step-circle">✔</span>
-                    <span>Building & energy context</span>
+                    <span>{t("progress.step1")}</span>
                   </div>
 
                   <div className="step-item active">
                     <span className="step-circle">2</span>
-                    <span>Load estimate from bill or appliances</span>
+                    <span>{t("progress.step2")}</span>
                   </div>
 
                   <div className="step-item disabled">
                     <span className="step-circle">3</span>
-                    <span>System size & savings recommendation</span>
+                    <span>{t("progress.step3")}</span>
                   </div>
                 </div>
 
@@ -2577,15 +2583,11 @@ function Assesement() {
                     <span className="live-text">
                       {isLoadingLiveSummary
                         ? "Updating live summary…"
-                        : "Live summary panel"}
+                        : t("summary.title")}
                     </span>
                   </div>
 
-                  <p className="summary-desc">
-                    Solarvy updates your estimated energy and system size in
-                    real time as you enter information. These values form the
-                    basis for your solar, battery, and hybrid recommendations.
-                  </p>
+                  <p className="summary-desc">{t("summary.description")}</p>
                 </div>
               </div>
             </div>

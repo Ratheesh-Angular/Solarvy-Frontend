@@ -61,6 +61,7 @@ import AdminRecommendations from "./pages/AdminRecommendations.tsx";
 import AdminChatbotPrompt from "./pages/AdminChatbotPrompt.tsx";
 import AdminChatSessions from "./pages/AdminChatSessions.tsx";
 import AdminFaqs from "./pages/AdminFaqs.tsx";
+import AdminSiteContent from "./pages/AdminSiteContent.tsx";
 import AdminBlogs from "./pages/AdminBlogs.tsx";
 import AdminBlogEditor from "./pages/AdminBlogEditor.tsx";
 import AdminBlogAnalytics from "./pages/AdminBlogAnalytics.tsx";
@@ -174,6 +175,16 @@ function App() {
                 />
                 <Route path="chatbot-prompt" element={<AdminChatbotPrompt />} />
                 <Route path="faqs" element={<AdminFaqs />} />
+                <Route
+                  path="site-content/home"
+                  element={<AdminSiteContent key="home" page="home" />}
+                />
+                <Route
+                  path="site-content/assessment"
+                  element={
+                    <AdminSiteContent key="assessment" page="assessment" />
+                  }
+                />
                 <Route path="chat-sessions" element={<AdminChatSessions />} />
                 <Route path="blogs" element={<AdminBlogs />} />
                 <Route path="blogs/new" element={<AdminBlogEditor />} />

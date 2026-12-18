@@ -31,6 +31,7 @@ import SolarvyLoader from "../components/SolarvyLoader";
 import PageSeo from "../components/PageSeo";
 import MarketingNav from "../components/MarketingNav";
 import { seoProps } from "../seo/seoPages";
+import { useSiteContent } from "../hooks/useSiteContent";
 
 type QuickFormFieldErrors = Partial<
   Record<keyof QuickAssessmentFormData, string>
@@ -38,6 +39,7 @@ type QuickFormFieldErrors = Partial<
 
 function Home() {
   const navigate = useNavigate();
+  const { t, lines } = useSiteContent("home");
   const [isStartingAssessment, setIsStartingAssessment] = useState(false);
   const [startError, setStartError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<QuickFormFieldErrors>({});
@@ -180,18 +182,10 @@ function Home() {
             <div className="col-12 col-lg-7">
               <div className="solar-left-area">
                 {/* TITLE */}
-                <h1 className="solar-main-title">
-                  Find The Right Solar And
-                  <br />
-                  Backup Power System For Your Building
-                </h1>
+                <h1 className="solar-main-title">{lines("hero.title")}</h1>
 
                 {/* DESCRIPTION */}
-                <p className="solar-main-desc">
-                  Solarvy helps homes and businesses estimate solar size,
-                  battery storage, diesel reduction, savings, and payback before
-                  speaking to installers or committing money.
-                </p>
+                <p className="solar-main-desc">{t("hero.description")}</p>
 
                 {/* BUTTONS */}
                 <div className="solar-action-group">
@@ -199,7 +193,7 @@ function Home() {
                     className="solar-primary-btn"
                     onClick={() => navigate("/start-assessment")}
                   >
-                    <span>Start Free Assessment</span>
+                    <span>{t("hero.primaryButton")}</span>
 
                     <img src={bttnarrow} alt="arrow" />
                   </button>
@@ -209,7 +203,7 @@ function Home() {
                     className="solar-sample-link"
                     onClick={() => navigate("/sample-results")}
                   >
-                    See Sample Result
+                    {t("hero.sampleLink")}
                   </a>
                 </div>
               </div>
@@ -219,7 +213,7 @@ function Home() {
               <div className="solar-form-column">
                 <div className="solar-preview-card">
                   <h2 className="solar-preview-title">
-                    Quick Assessment Preview
+                    {t("preview.title")}
                   </h2>
 
                   <div className="row g-2 mb-2">
@@ -388,11 +382,10 @@ function Home() {
       <section className="how-it-works">
         <div className="text-center">
           <h2 className="head-nor">
-            How Solarvy Works
+            {t("how.title")}
           </h2>
           <p className="subtitle ">
-            A simple energy decision workflow built around problem-solving, not
-            just calculations.
+            {t("how.subtitle")}
           </p>
 
           <div className="row g-4">
@@ -404,11 +397,10 @@ function Home() {
                   <img src={onee} alt="icon" className="main-icon" />
                 </div>
 
-                <h4 className="head-blue mt-3">Enter your energy data</h4>
+                <h4 className="head-blue mt-3">{t("how.step1.title")}</h4>
 
                 <p>
-                  Use your electricity bill, standard appliances, or custom
-                  equipment to estimate demand.
+                  {t("how.step1.text")}
                 </p>
               </div>
             </div>
@@ -422,12 +414,11 @@ function Home() {
                 </div>
 
                 <h4 className="head-blue mt-3">
-                  Solarvy analyses your energy profile
+                  {t("how.step2.title")}
                 </h4>
 
                 <p>
-                  Estimate solar size, battery storage, hybrid setup, and likely
-                  value drivers.
+                  {t("how.step2.text")}
                 </p>
               </div>
             </div>
@@ -440,11 +431,10 @@ function Home() {
                   <img src={threee} alt="icon" className="main-icon" />
                 </div>
 
-                <h4 className="head-blue mt-3">Get your recommendation</h4>
+                <h4 className="head-blue mt-3">{t("how.step3.title")}</h4>
 
                 <p>
-                  View system sizing, savings, payback, downloadable report, and
-                  next-step options.
+                  {t("how.step3.text")}
                 </p>
               </div>
             </div>
@@ -454,36 +444,32 @@ function Home() {
 
       <section className="d-flex align-items-center bannar-see">
         <div className="container text-center mb-0">
-          <h2 className="head-nor">See A Sample Energy Assessment</h2>
+          <h2 className="head-nor">{t("sample.title")}</h2>
 
-          <p className="subtitle mb-4">
-            A simple energy decision workflow built around
-            <br />
-            problem-solving, not just calculations.
-          </p>
+          <p className="subtitle mb-4">{lines("sample.subtitle")}</p>
 
           <div className="row g-3">
             <div className="col-md-6 d-flex">
               <div className="left-wrapper w-100">
                 <div className="card-box d-flex justify-content-between align-items-center">
-                  <span>Location</span>
+                  <span>{t("sample.row.location")}</span>
                   <span className="text-muted text-color">Lagos, Nigeria</span>
                 </div>
 
                 <div className="card-box d-flex justify-content-between align-items-center">
-                  <span>Property type</span>
+                  <span>{t("sample.row.propertyType")}</span>
                   <span className="text-muted text-color">Hotel</span>
                 </div>
 
                 <div className="card-box d-flex justify-content-between align-items-center">
-                  <span>Objective</span>
+                  <span>{t("sample.row.objective")}</span>
                   <span className="text-muted text-color">
                     Reduce diesel use
                   </span>
                 </div>
 
                 <div className="card-box d-flex justify-content-between align-items-center">
-                  <span>System type</span>
+                  <span>{t("sample.row.systemType")}</span>
                   <span className="text-muted text-color">
                     Hybrid solar + battery
                   </span>
@@ -497,10 +483,10 @@ function Home() {
                   <div className="card-boxs text-center w-100">
                     <small>
                       <img src={enery} alt="icon" className="graph-image" />
-                      Solar PV
+                      {t("sample.card.solar.label")}
                     </small>
                     <h3 className="sample-card-value">28 kWp</h3>
-                    <p>Indicative size</p>
+                    <p>{t("sample.card.solar.caption")}</p>
                   </div>
                 </div>
 
@@ -508,10 +494,10 @@ function Home() {
                   <div className="card-boxs text-center w-100">
                     <small>
                       <img src={enery} alt="icon" className="graph-image" />
-                      Battery
+                      {t("sample.card.battery.label")}
                     </small>
                     <h3 className="sample-card-value">40 kWh</h3>
-                    <p>Backup storage</p>
+                    <p>{t("sample.card.battery.caption")}</p>
                   </div>
                 </div>
 
@@ -519,10 +505,10 @@ function Home() {
                   <div className="card-boxs text-center w-100">
                     <small>
                       <img src={enery} alt="icon" className="graph-image" />
-                      Annual savings
+                      {t("sample.card.savings.label")}
                     </small>
                     <h3 className="sample-card-value">NGN 7.8m</h3>
-                    <p>Indicative</p>
+                    <p>{t("sample.card.savings.caption")}</p>
                   </div>
                 </div>
 
@@ -530,10 +516,10 @@ function Home() {
                   <div className="card-boxs text-center w-100">
                     <small>
                       <img src={enery} alt="icon" className="graph-image" />
-                      Payback
+                      {t("sample.card.payback.label")}
                     </small>
                     <h3 className="sample-card-value">4.2 yrs</h3>
-                    <p>Simple payback</p>
+                    <p>{t("sample.card.payback.caption")}</p>
                   </div>
                 </div>
               </div>
@@ -544,7 +530,7 @@ function Home() {
 
       <section className="usecase-section">
         <div className="container-fluid">
-          <h2 className="head-nor">Built for real use cases</h2>
+          <h2 className="head-nor">{t("useCases.title")}</h2>
 
           <div className="row g-4">
             <div className="col-lg-4 col-md-6">
@@ -552,10 +538,9 @@ function Home() {
                 <img src={link} alt="" className="boxs-img" loading="lazy" />
 
                 <div className="p-4">
-                  <h4 className="head-blue-left">Homes</h4>
+                  <h4 className="head-blue-left">{t("useCases.homes.title")}</h4>
                   <p className="sub-left">
-                    Backup planning, appliance-based load estimation, and
-                    residential system sizing.
+                    {t("useCases.homes.text")}
                   </p>
                 </div>
               </div>
@@ -566,10 +551,9 @@ function Home() {
                 <img src={linkone} alt="" className="boxs-img" loading="lazy" />
 
                 <div className="p-4">
-                  <h4 className="head-blue-left">Hospitals</h4>
+                  <h4 className="head-blue-left">{t("useCases.hospitals.title")}</h4>
                   <p className="sub-left">
-                    Critical load planning, resilience, and structured backup
-                    recommendations.
+                    {t("useCases.hospitals.text")}
                   </p>
                 </div>
               </div>
@@ -580,10 +564,9 @@ function Home() {
                 <img src={linktwo} alt="" className="boxs-img" loading="lazy" />
 
                 <div className="p-4">
-                  <h4 className="head-blue-left">Factories</h4>
+                  <h4 className="head-blue-left">{t("useCases.factories.title")}</h4>
                   <p className="sub-left">
-                    Commercial and industrial energy sizing for larger, more
-                    valuable projects.
+                    {t("useCases.factories.text")}
                   </p>
                 </div>
               </div>
@@ -598,13 +581,11 @@ function Home() {
             <div className="overlay-card">
               <div>
                 <h2 className="overlay-card-title">
-                  Start With A Simple Assessment
+                  {t("cta.title")}
                 </h2>
 
                 <p>
-                  Estimate the solar, battery, and hybrid system suited to your
-                  building, then download a structured report or request
-                  installer quotes.
+                  {t("cta.text")}
                 </p>
 
                 <div className="overlay-cta-group">
@@ -614,7 +595,7 @@ function Home() {
                     onClick={() => navigate("/start-assessment")}
                   >
                     {" "}
-                    Start Assessment
+                    {t("cta.button")}
                     <img src={bttnarrowhite} alt="arrow" />
                   </button>
 
@@ -623,7 +604,7 @@ function Home() {
                     className="see-link"
                     onClick={() => navigate("/sample-results")}
                   >
-                    See Sample Result
+                    {t("cta.link")}
                   </a>
                 </div>
               </div>

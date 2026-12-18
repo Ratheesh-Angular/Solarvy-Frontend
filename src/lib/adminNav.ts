@@ -11,9 +11,15 @@ export type AdminPageKey =
   | "recommendations"
   | "chatbot-prompt"
   | "faqs"
-  | "chat-sessions";
+  | "chat-sessions"
+  | "site-content-home"
+  | "site-content-assessment";
 
-export type AdminNavSection = "Workspace" | "Content" | "AI Training";
+export type AdminNavSection =
+  | "Workspace"
+  | "Content"
+  | "Site Content"
+  | "AI Training";
 
 export type AdminNavItem = {
   key: AdminPageKey;
@@ -86,6 +92,18 @@ const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = [
     section: "Content",
   },
   {
+    key: "site-content-home",
+    label: "Home Page",
+    to: "/admin/site-content/home",
+    section: "Site Content",
+  },
+  {
+    key: "site-content-assessment",
+    label: "Start Assessment",
+    to: "/admin/site-content/assessment",
+    section: "Site Content",
+  },
+  {
     key: "bill-input",
     label: "Bill Input",
     to: "/admin/bill-input",
@@ -129,6 +147,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = (
 export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
   "Workspace",
   "Content",
+  "Site Content",
   "AI Training",
 ];
 

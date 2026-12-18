@@ -21,6 +21,22 @@ export type BillDetailsPanelProps = {
   onGridTariffChange: (value: string) => void;
   error?: string;
   showStepBox?: boolean;
+  texts?: Partial<BillDetailsPanelTexts>;
+};
+
+export type BillDetailsPanelTexts = {
+  title: string;
+  badge: string;
+  description: string;
+  helper: string;
+};
+
+const DEFAULT_TEXTS: BillDetailsPanelTexts = {
+  title: "AI bill assist",
+  badge: "AI",
+  description:
+    "Upload a bill image or PDF. AI reads it and pre-fills your monthly usage, spend, and tariff below.",
+  helper: "AI extracts monthly usage, spend, and tariff",
 };
 
 /** Step 4 Monthly Bill: AI bill assist + Bill information (shared by form and chat). */
@@ -43,8 +59,10 @@ export default function BillDetailsPanel({
   onGridTariffChange,
   error,
   showStepBox = true,
+  texts,
 }: BillDetailsPanelProps) {
   const progress = useSimulatedProgress(isExtracting, 9000);
+  const copy = { ...DEFAULT_TEXTS, ...texts };
   return (
     <div className="monthbill-section-tab-1">
       <div className="p-4 shadow-sm rounded-4 ass-first mt-3 bill-ai-panel">
@@ -54,13 +72,10 @@ export default function BillDetailsPanel({
           </div>
           <div className="flex-grow-1">
             <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
-              <h5 className="fw-bold mb-0 heading-ass">AI bill assist</h5>
-              <span className="bill-ai-badge">AI</span>
+              <h5 className="fw-bold mb-0 heading-ass">{copy.title}</h5>
+              <span className="bill-ai-badge">{copy.badge}</span>
             </div>
-            <p className="text-muted small mb-0 para-ass">
-              Upload a bill image or PDF. AI reads it and pre-fills your monthly
-              usage, spend, and tariff below.
-            </p>
+            <p className="text-muted small mb-0 para-ass">{copy.description}</p>
           </div>
         </div>
 
@@ -123,9 +138,7 @@ export default function BillDetailsPanel({
                   </span>
                 </span>
               </button>
-              <p className="bill-ai-helper mb-0">
-                AI extracts monthly usage, spend, and tariff
-              </p>
+              <p className="bill-ai-helper mb-0">{copy.helper}</p>
             </div>
           </div>
 

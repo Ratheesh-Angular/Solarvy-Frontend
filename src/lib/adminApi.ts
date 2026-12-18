@@ -1363,3 +1363,50 @@ export async function adminViewLeadFile(
   // Revoke after the new tab has had time to load the blob URL.
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
 }
+
+export type SiteContentOverride = {
+  key: string;
+  value: string;
+  updatedBy: string | null;
+  updatedAt: string | null;
+};
+
+export async function adminListSiteContent(page: string) {
+  const data = await adminFetch<ApiEnvelope<SiteContentOverride[]>>(
+    `/admin/site-content/${encodeURIComponent(page)}`,
+  );
+  return data.data ?? [];
+}
+
+export async function adminUpdateSiteContent(
+  page: string,
+  key: string,
+  value: string,
+) {
+  const data = await adminFetch<ApiEnvelope<SiteContentOverride>>(
+    `/admin/site-content/${encodeURIComponent(page)}/${encodeURIComponent(key)}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ value }),
+    },
+  );
+  return data.data!;
+}
+
+/** Restores original text. Omit keys to restore the whole page. */
+export async function adminResetSiteContent(
+  page: string,
+  credentials: { username: string; password: string },
+  keys?: string[],
+) {
+  const data = await adminFetch<ApiEnvelope<{ restored: number }>>(
+    `/admin/site-content/${encodeURIComponent(page)}/reset`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...credentials, keys }),
+    },
+  );
+  return data.data?.restored ?? 0;
+}
