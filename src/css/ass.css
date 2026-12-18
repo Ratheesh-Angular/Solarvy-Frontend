@@ -3251,6 +3251,37 @@ textarea:not(.form-control):not(.ass-field-control):not(
   cursor: not-allowed;
 }
 
+/* Shared 1–100% progress button (bill analyze, chat "See results"). */
+.sv-progress-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.sv-progress-btn.is-busy,
+.sv-progress-btn.is-busy:disabled {
+  opacity: 1;
+  cursor: progress;
+  background: #8ea6cb;
+}
+
+.sv-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #234e8f;
+  transition: width 0.18s linear;
+  pointer-events: none;
+}
+
+.sv-progress-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
 .bill-ai-helper {
   margin-top: 8px;
   font-size: 12px;

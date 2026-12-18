@@ -1,5 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useMemo, useRef, useState, useEffect } from "react";
 import sunone from "../assets/images/icon/sun.svg";
 import sunthree from "../assets/images/icon/sun1.svg";
 import save from "../assets/images/icon/save.svg";
@@ -11,15 +10,10 @@ import {
   LayoutGrid,
   PlugZap,
   Receipt,
-  Sparkles,
   Sun,
-  Trash2,
-  Upload,
   Wallet,
   Wrench,
-  ChevronDown,
   Clock,
-  Plus,
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -33,7 +27,6 @@ import Breadcrumbs from "../components/Breadcrumbs";
 import { useFeedbackToast } from "../hooks/useFeedbackToast";
 import { useSyncedProgress } from "../hooks/useSyncedProgress";
 import { ApiError } from "../lib/api";
-import { getApplianceIconSrc } from "../lib/applianceIcons";
 import { getBuildingIconSrc } from "../lib/buildingIcons";
 import { getInputMethodIconSrc } from "../lib/inputMethodIcons";
 import {
@@ -85,36 +78,30 @@ import {
 import type {
   AssessmentFormData,
   ExcelCatalogs,
-  EquipmentCatalogItem,
   LoadTableRow,
-  TemplatePrefillRow,
 } from "../types/assessment";
 import { seoProps } from "../seo/seoPages";
-
-type ApplianceCatalogItem = {
-  kind: string;
-  label: string;
-  defaultPower: number;
-  defaultHours: number;
-  /** Duty cycle as 0–1 from Equipment Default. */
-  defaultDutyCycle: number;
-  iconSrc?: string;
-};
-
-/** Image URL for a row kind even when Excel library names differ from catalog kinds. */
-function resolveApplianceIconSrc(
-  kind: string,
-  catalog: ApplianceCatalogItem[],
-): string | undefined {
-  const trimmed = kind.trim();
-  if (!trimmed) return undefined;
-  const exact = catalog.find((o) => o.kind === trimmed);
-  if (exact?.iconSrc) return exact.iconSrc;
-  const lower = trimmed.toLowerCase();
-  const ci = catalog.find((o) => o.kind.toLowerCase() === lower);
-  if (ci?.iconSrc) return ci.iconSrc;
-  return getApplianceIconSrc(trimmed);
-}
+import BillDetailsPanel from "../components/assessment/loadDetails/BillDetailsPanel";
+import EquipmentTable from "../components/assessment/loadDetails/EquipmentTable";
+import {
+  catalogFromEquipment,
+  catalogNumericPrefill,
+  CUSTOM_EXCEL_START,
+  defaultRowFromCatalog,
+  FALLBACK_EQUIPMENT_CATALOG,
+  getPaginationMeta,
+  isAddedApplianceExtra,
+  MAX_EQUIP_ROWS,
+  MIN_EQUIP_ROWS,
+  nextApplianceExcelRow,
+  nextCustomExcelRow,
+  parseOptionalNumberInput,
+  rowFromCatalogItem,
+  rowsFromAppliancePrefill,
+  ROWS_PER_PAGE,
+  visibleEquipmentRows,
+  type ApplianceCatalogItem,
+} from "../components/assessment/loadDetails/equipmentRows";
 
 /** Excel-relevant row fields only; omit derived dailyKwhExcel so writeback does not retrigger live-summary. */
 function equipmentLiveSummarySignature(rows: LoadTableRow[]) {
@@ -163,58 +150,6 @@ function LiveSummaryCardSkeleton({
   );
 }
 
-/** Build the appliance dropdown catalog from the Excel equipment list. */
-function catalogFromEquipment(
-  items: EquipmentCatalogItem[],
-): ApplianceCatalogItem[] {
-  return items.map((item) => ({
-    kind: item.name,
-    label: item.name,
-    defaultPower: item.watts,
-    defaultHours: item.hoursPerDay || 8,
-    defaultDutyCycle:
-      Number.isFinite(item.dutyCycle) && item.dutyCycle > 0
-        ? item.dutyCycle
-        : 1,
-    iconSrc: getApplianceIconSrc(item.name),
-  }));
-}
-
-const FALLBACK_EQUIPMENT_CATALOG: ApplianceCatalogItem[] = [
-  {
-    kind: "LED bulb",
-    label: "LED bulb",
-    defaultPower: 10,
-    defaultHours: 6,
-    defaultDutyCycle: 1,
-    iconSrc: getApplianceIconSrc("LED bulb"),
-  },
-  {
-    kind: "Fan",
-    label: "Fan",
-    defaultPower: 60,
-    defaultHours: 8,
-    defaultDutyCycle: 1,
-    iconSrc: getApplianceIconSrc("Fan"),
-  },
-  {
-    kind: "TV",
-    label: "TV",
-    defaultPower: 100,
-    defaultHours: 6,
-    defaultDutyCycle: 1,
-    iconSrc: getApplianceIconSrc("TV"),
-  },
-  {
-    kind: "AC 1HP",
-    label: "AC 1HP",
-    defaultPower: 900,
-    defaultHours: 5,
-    defaultDutyCycle: 0.6,
-    iconSrc: getApplianceIconSrc("AC 1HP"),
-  },
-];
-
 const PROPERTY_DESCRIPTIONS: Record<string, string> = {
   Home: "Backup and lower energy bills",
   Hotel: "Optimise generator and hybrid power",
@@ -259,482 +194,6 @@ const OBJECTIVE_DESCRIPTIONS: Record<string, string> = {
   "Reduce Electricity Bills": "Lower monthly energy costs.",
   "Backup During Outages": "Maintain power when grid fails.",
 };
-
-const MIN_EQUIP_ROWS = 1;
-/**
- * Appliance_Input: template zone A4:A20 + user extras A21:A40
- * (matches Backend APPLIANCE_TABLE endRow - startRow + 1).
- */
-const MAX_EQUIP_ROWS = 37;
-const ROWS_PER_PAGE = 5;
-const APPLIANCE_USER_EXCEL_START = 21;
-const APPLIANCE_USER_EXCEL_END = 40;
-const CUSTOM_EXCEL_START = 4;
-const CUSTOM_EXCEL_END = 23;
-
-function nextApplianceExcelRow(rows: LoadTableRow[]): number | null {
-  const occupied = new Set<number>();
-  for (const row of rows) {
-    const slot = row.excelRow;
-    if (
-      typeof slot === "number" &&
-      slot >= APPLIANCE_USER_EXCEL_START &&
-      slot <= APPLIANCE_USER_EXCEL_END
-    ) {
-      occupied.add(slot);
-    }
-  }
-  for (let r = APPLIANCE_USER_EXCEL_START; r <= APPLIANCE_USER_EXCEL_END; r++) {
-    if (!occupied.has(r)) return r;
-  }
-  return null;
-}
-
-function nextCustomExcelRow(rows: LoadTableRow[]): number | null {
-  const occupied = new Set<number>();
-  for (const row of rows) {
-    const slot = row.excelRow;
-    if (
-      typeof slot === "number" &&
-      slot >= CUSTOM_EXCEL_START &&
-      slot <= CUSTOM_EXCEL_END
-    ) {
-      occupied.add(slot);
-    }
-  }
-  for (let r = CUSTOM_EXCEL_START; r <= CUSTOM_EXCEL_END; r++) {
-    if (!occupied.has(r)) return r;
-  }
-  return null;
-}
-
-function visibleEquipmentRows(rows: LoadTableRow[]): LoadTableRow[] {
-  return rows.filter((row) => !row.removed);
-}
-
-function isAddedApplianceExtra(row: LoadTableRow): boolean {
-  return row.source === "user" && Boolean(row.addedByUser);
-}
-
-function getPaginationMeta(totalRows: number, page: number) {
-  if (totalRows === 0) {
-    return {
-      totalPages: 1,
-      safePage: 1,
-      startIndex: 0,
-      endIndex: 0,
-      showFrom: 0,
-      showTo: 0,
-    };
-  }
-  const totalPages = Math.max(1, Math.ceil(totalRows / ROWS_PER_PAGE));
-  const safePage = Math.min(Math.max(1, page), totalPages);
-  const startIndex = (safePage - 1) * ROWS_PER_PAGE;
-  const endIndex = Math.min(startIndex + ROWS_PER_PAGE, totalRows);
-  return {
-    totalPages,
-    safePage,
-    startIndex,
-    endIndex,
-    showFrom: startIndex + 1,
-    showTo: endIndex,
-  };
-}
-
-type TablePaginationProps = {
-  totalRows: number;
-  page: number;
-  onPageChange: (page: number) => void;
-};
-
-function TablePagination({
-  totalRows,
-  page,
-  onPageChange,
-}: TablePaginationProps) {
-  const { totalPages, safePage, showFrom, showTo } = getPaginationMeta(
-    totalRows,
-    page,
-  );
-
-  if (totalRows <= ROWS_PER_PAGE) return null;
-
-  const label = `${showFrom}–${showTo} of ${totalRows}`;
-
-  return (
-    <div className="ass-table-pagination">
-      <span className="ass-table-pagination__summary">{label}</span>
-      {totalRows > ROWS_PER_PAGE && (
-        <div className="ass-table-pagination__controls">
-          <button
-            type="button"
-            className="ass-table-pagination__btn"
-            disabled={safePage <= 1}
-            aria-label="Previous page"
-            onClick={() => onPageChange(safePage - 1)}
-          >
-            ‹
-          </button>
-          <span className="ass-table-pagination__page">
-            {safePage}/{totalPages}
-          </span>
-          <button
-            type="button"
-            className="ass-table-pagination__btn"
-            disabled={safePage >= totalPages}
-            aria-label="Next page"
-            onClick={() => onPageChange(safePage + 1)}
-          >
-            ›
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-const newRowId = (prefix: string) =>
-  `${prefix}-${typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`}`;
-
-/** Equipment Default duty cycle (0–1, or 0–100) → UI loadFactorPct 0–100. */
-const loadFactorPctFromDuty = (duty: number): number => {
-  if (!Number.isFinite(duty) || duty <= 0) return 100;
-  return Math.round((duty <= 1 ? duty : duty / 100) * 100);
-};
-
-const catalogNumericPrefill = (item: ApplianceCatalogItem) => ({
-  qty: 1,
-  hours: item.defaultHours,
-  power: item.defaultPower,
-  loadFactorPct: loadFactorPctFromDuty(item.defaultDutyCycle),
-});
-
-const rowFromCatalogItem = (
-  prefix: string,
-  item: ApplianceCatalogItem,
-): LoadTableRow => {
-  return {
-    id: newRowId(prefix),
-    kind: item.kind,
-    ...catalogNumericPrefill(item),
-    source: "user",
-  };
-};
-
-const EXCEL_ERROR_NAME_RE =
-  /^#(REF|N\/A|VALUE|DIV\/0|NAME\?|NUM|NULL|GETTING_DATA)!?$/i;
-
-function isUsableAppliancePrefillName(name: unknown): boolean {
-  if (name === null || name === undefined) return false;
-  const trimmed = String(name).trim();
-  if (!trimmed) return false;
-  if (EXCEL_ERROR_NAME_RE.test(trimmed)) return false;
-  return true;
-}
-
-/** Map Appliance_Input prefill rows into UI table rows. */
-const rowsFromAppliancePrefill = (
-  prefillRows: TemplatePrefillRow[],
-): LoadTableRow[] =>
-  prefillRows
-    .filter((row) => isUsableAppliancePrefillName(row.name))
-    .map((row) => {
-      return {
-        id: newRowId("ap"),
-        kind: row.name,
-        qty: Number(row.qty) || 0,
-        hours: Number(row.hours) || 0,
-        power: Number(row.watts) || 0,
-        loadFactorPct: loadFactorPctFromDuty(Number(row.dutyCycle)),
-        excelRow: row.excelRow,
-        source: "template" as const,
-        dailyKwhExcel:
-          row.dailyKwh === null || row.dailyKwh === undefined
-            ? undefined
-            : Number(row.dailyKwh),
-      };
-    });
-
-const defaultRowFromCatalog = (
-  prefix: string,
-  catalog: ApplianceCatalogItem[],
-  preferredKind?: string,
-): LoadTableRow => {
-  const source = catalog.length ? catalog : FALLBACK_EQUIPMENT_CATALOG;
-  const item =
-    (preferredKind
-      ? source.find((entry) => entry.kind === preferredKind)
-      : undefined) ??
-    source[0] ??
-    FALLBACK_EQUIPMENT_CATALOG[0];
-  return rowFromCatalogItem(prefix, item);
-};
-
-function ApplianceKindSelect({
-  rowIndex,
-  catalog,
-  valueKind,
-  onPick,
-  openRow,
-  onOpenChange,
-  allowCustomName = false,
-}: {
-  rowIndex: number;
-  catalog: ApplianceCatalogItem[];
-  valueKind: string;
-  onPick: (kind: string) => void;
-  openRow: number | null;
-  onOpenChange: (row: number | null) => void;
-  allowCustomName?: boolean;
-}) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const customNameRef = useRef<HTMLInputElement>(null);
-  const [menuPos, setMenuPos] = useState<{
-    top: number;
-    left: number;
-    minWidth: number;
-  } | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [customNameDraft, setCustomNameDraft] = useState("");
-  const selected = catalog.find((o) => o.kind === valueKind);
-  const isCustomKind = Boolean(allowCustomName && valueKind && !selected);
-  const isOpen = openRow === rowIndex;
-  const triggerIconSrc = resolveApplianceIconSrc(valueKind, catalog);
-  const triggerLabel = selected?.label ?? (valueKind?.trim() || "—");
-
-  const filteredCatalog = (() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return catalog;
-    return catalog.filter(
-      (opt) =>
-        opt.label.toLowerCase().includes(q) ||
-        opt.kind.toLowerCase().includes(q),
-    );
-  })();
-
-  const commitCustomName = () => {
-    const trimmed = customNameDraft.trim();
-    if (!trimmed) return;
-    onPick(trimmed);
-    setCustomNameDraft("");
-    onOpenChange(null);
-  };
-
-  useLayoutEffect(() => {
-    if (!isOpen) {
-      setMenuPos(null);
-      setSearchQuery("");
-      setCustomNameDraft(isCustomKind ? valueKind : "");
-      return;
-    }
-    const update = () => {
-      const el = triggerRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vw = window.innerWidth;
-      const margin = 16;
-      const maxMenuW = Math.min(420, vw - margin * 2);
-      const minWidth = Math.min(Math.max(r.width, 260), maxMenuW);
-      let left = r.left;
-      if (left + minWidth > vw - margin) {
-        left = vw - margin - minWidth;
-      }
-      left = Math.max(margin, left);
-      setMenuPos({
-        top: r.bottom + 4,
-        left,
-        minWidth,
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
-  }, [isOpen, isCustomKind, valueKind]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const id = window.requestAnimationFrame(() => {
-      searchRef.current?.focus();
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [isOpen]);
-
-  return (
-    <div
-      className={`appliance-select-cell position-relative${isOpen ? " appliance-select-cell--open" : ""}`}
-    >
-      <button
-        ref={triggerRef}
-        type="button"
-        className="appliance-select-trigger"
-        aria-expanded={isOpen}
-        aria-haspopup="listbox"
-        title={triggerLabel !== "—" ? triggerLabel : undefined}
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpenChange(isOpen ? null : rowIndex);
-        }}
-      >
-        <span className="appliance-select-trigger-inner">
-          <span className="tables-icon-box-custom appliance-select-icon-wrap">
-            {triggerIconSrc ? (
-              <img
-                src={triggerIconSrc}
-                alt=""
-                className="appliance-select-trigger-icon"
-                aria-hidden
-              />
-            ) : (
-              <PlugZap
-                size={18}
-                strokeWidth={2}
-                aria-hidden
-                className="appliance-select-trigger-icon"
-              />
-            )}
-          </span>
-          <span className="appliance-select-label">{triggerLabel}</span>
-          <ChevronDown
-            className="appliance-select-chevron"
-            size={18}
-            aria-hidden
-          />
-        </span>
-      </button>
-      {isOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <>
-            <div
-              className="appliance-select-backdrop"
-              role="presentation"
-              onPointerDown={() => onOpenChange(null)}
-            />
-            {menuPos ? (
-              <div
-                className="appliance-select-menu appliance-select-menu--portal"
-                style={{
-                  position: "fixed",
-                  top: menuPos.top,
-                  left: menuPos.left,
-                  minWidth: menuPos.minWidth,
-                  width: menuPos.minWidth,
-                  maxWidth: "min(420px, calc(100vw - 32px))",
-                  zIndex: 1000000,
-                }}
-                onMouseDown={(e) => e.stopPropagation()}
-                onPointerDown={(e) => e.stopPropagation()}
-              >
-                <div className="appliance-select-search w-100">
-                  <input
-                    ref={searchRef}
-                    type="search"
-                    className="appliance-select-search-input w-100"
-                    placeholder="Search appliances…"
-                    value={searchQuery}
-                    aria-label="Search appliances"
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        e.stopPropagation();
-                        onOpenChange(null);
-                      }
-                    }}
-                  />
-                </div>
-                <ul className="appliance-select-menu-list" role="listbox">
-                  {filteredCatalog.length === 0 ? (
-                    <li className="appliance-select-empty" role="presentation">
-                      No matches
-                    </li>
-                  ) : (
-                    filteredCatalog.map((opt) => {
-                      const optionIconSrc =
-                        opt.iconSrc ?? getApplianceIconSrc(opt.kind);
-                      const active = opt.kind === valueKind;
-                      return (
-                        <li key={opt.kind} role="none">
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={active}
-                            className={`appliance-select-option${active ? " is-active" : ""}`}
-                            title={opt.label}
-                            onMouseDown={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              onPick(opt.kind);
-                              onOpenChange(null);
-                            }}
-                          >
-                            <span className="tables-icon-box-custom appliance-select-icon-wrap">
-                              {optionIconSrc ? (
-                                <img
-                                  src={optionIconSrc}
-                                  alt=""
-                                  aria-hidden
-                                />
-                              ) : (
-                                <PlugZap
-                                  size={18}
-                                  strokeWidth={2}
-                                  aria-hidden
-                                />
-                              )}
-                            </span>
-                            <span className="appliance-select-option-label">
-                              {opt.label}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })
-                  )}
-                </ul>
-                {allowCustomName && (
-                  <div className="appliance-select-custom">
-                    <input
-                      ref={customNameRef}
-                      type="text"
-                      className="appliance-select-search-input"
-                      placeholder="custom"
-                      aria-label="Custom equipment name"
-                      value={customNameDraft}
-                      onChange={(e) => setCustomNameDraft(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape") {
-                          e.stopPropagation();
-                          onOpenChange(null);
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="appliance-select-custom-add"
-                      aria-label="Add custom equipment"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        commitCustomName();
-                      }}
-                    >
-                      <Plus size={18} strokeWidth={2} aria-hidden />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ) : null}
-          </>,
-          document.body,
-        )}
-    </div>
-  );
-}
 
 function Assesement() {
   const draftBridge = useOptionalAssessmentDraftBridge();
@@ -1136,35 +595,6 @@ function Assesement() {
   const [openApplianceSelectRow, setOpenApplianceSelectRow] = useState<
     number | null
   >(null);
-
-  const calculateRowDailyKwh = (item: LoadTableRow) => {
-    if (
-      item.dailyKwhExcel !== undefined &&
-      Number.isFinite(item.dailyKwhExcel)
-    ) {
-      return Number(item.dailyKwhExcel).toFixed(2);
-    }
-    const q = Number(item.qty) || 0;
-    const h = Number(item.hours) || 0;
-    const p = Number(item.power) || 0;
-    // Excel Load_Factor / duty is 0–1; UI stores percent for both custom and appliance.
-    const lf =
-      inputMethod === "custom"
-        ? (Number(item.loadFactorPct) || 0) / 100
-        : (item.loadFactorPct ?? 100) / 100;
-    const live = (q * h * p * lf) / 1000;
-    return live.toFixed(2);
-  };
-
-  /** Keep cleared qty/hours/power blank in the UI; calcs still coerce "" → 0. */
-  const parseOptionalNumberInput = (raw: unknown): number | "" => {
-    if (raw === "" || raw === null || raw === undefined) return "";
-    if (typeof raw === "number") return Number.isFinite(raw) ? raw : "";
-    const trimmed = String(raw).trim();
-    if (trimmed === "") return "";
-    const n = Number(trimmed);
-    return Number.isFinite(n) ? n : "";
-  };
 
   const handleRowChange = (index: any, field: any, value: any) => {
     const setter = inputMethod === "custom" ? setCustomRows : setApplianceRows;
@@ -2666,208 +2096,34 @@ function Assesement() {
               </div>
 
               {inputMethod === "bill" && (
-                <div className="monthbill-section-tab-1">
-                  <div className="p-4 shadow-sm rounded-4 ass-first mt-3 bill-ai-panel">
-                    <div className="d-flex align-items-start mb-3">
-                      <div className="bill-ai-icon-wrap me-3" aria-hidden>
-                        <Sparkles size={18} strokeWidth={2} />
-                      </div>
-                      <div className="flex-grow-1">
-                        <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
-                          <h5 className="fw-bold mb-0 heading-ass">
-                            AI bill assist
-                          </h5>
-                          <span className="bill-ai-badge">AI</span>
-                        </div>
-                        <p className="text-muted small mb-0 para-ass">
-                          Upload a bill image or PDF. AI reads it and pre-fills
-                          your monthly usage, spend, and tariff below.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="row g-3 align-items-stretch">
-                      <div className="col-md-6 d-flex">
-                        <div className="bill-ai-upload-col w-100">
-                          <label className="form-label ass-field-label ass-field-label--section mb-2">
-                            Upload bill
-                          </label>
-                          <label
-                            className={`bill-ai-upload${billFile ? " has-file" : ""}${isExtractingBill ? " is-busy" : ""}`}
-                          >
-                            <input
-                              type="file"
-                              accept="image/*,.pdf"
-                              onChange={handleFileChange}
-                              disabled={isExtractingBill}
-                            />
-                            <span className="bill-ai-upload-icon" aria-hidden>
-                              {billFile ? (
-                                <Receipt size={22} strokeWidth={2} />
-                              ) : (
-                                <Upload size={22} strokeWidth={2} />
-                              )}
-                            </span>
-                            <span className="bill-ai-upload-text">
-                              <span className="bill-ai-upload-title">
-                                {billFile
-                                  ? "Bill ready to analyze"
-                                  : "Choose PDF or image"}
-                              </span>
-                              <span className="bill-ai-upload-name">
-                                {fileName}
-                              </span>
-                            </span>
-                          </label>
-
-                          <button
-                            type="button"
-                            className="bill-ai-analyze-btn"
-                            disabled={!billFile || isExtractingBill}
-                            onClick={handleAnalyzeBill}
-                          >
-                            <Sparkles size={16} strokeWidth={2} aria-hidden />
-                            <span>
-                              {isExtractingBill
-                                ? "Analyzing…"
-                                : "Analyze with AI"}
-                            </span>
-                          </button>
-                          <p className="bill-ai-helper mb-0">
-                            AI extracts monthly usage, spend, and tariff
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="col-md-6 d-flex">
-                        <div className="bill-ai-notes-col w-100">
-                          <label className="form-label ass-field-label ass-field-label--section mb-2">
-                            Notes
-                          </label>
-                          <textarea
-                            className="form-control ass-field-control notes-box ass-text-area bill-ai-notes"
-                            placeholder="Any additional notes about the site, bill pattern, or load profile..."
-                            value={billNotes}
-                            onChange={(e) => setBillNotes(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    className="p-4 shadow-sm rounded-4 ass-first mt-3"
-                    id="ass-field-billInfo"
-                  >
-                    <div className="d-flex align-items-start mb-3">
-                      <div
-                        className="step-box me-3"
-                        style={{ position: "relative", top: "0px" }}
-                      >
-                        4
-                      </div>
-                      <div>
-                        <h5 className="fw-bold mb-1 heading-ass">
-                          Bill information
-                        </h5>
-                        <p className="text-muted small mb-0 para-ass">
-                          {billAiApplied
-                            ? "These fields were filled by AI from your bill — review and edit if needed."
-                            : "Enter values manually, or use AI bill assist above to fill them."}
-                        </p>
-                      </div>
-                    </div>
-
-                    {billAiApplied && (
-                      <div className="bill-ai-banner mb-3" role="status">
-                        <Sparkles size={16} strokeWidth={2} aria-hidden />
-                        <span>
-                          AI filled usage, spend, and tariff from your bill.
-                          Double-check before calculating.
-                        </span>
-                      </div>
-                    )}
-
-                    <div className="container mt-4">
-                      <div className="row g-3">
-                        <div className="col-md-6">
-                          <label className="form-label ass-field-label">
-                            MONTHLY ELECTRICITY USAGE (kWh)
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ass-field-control${
-                              calculateErrors.billInfo ? " is-invalid" : ""
-                            }`}
-                            placeholder=""
-                            value={monthlyUsage}
-                            aria-invalid={Boolean(calculateErrors.billInfo)}
-                            onChange={(e) => {
-                              monthlyUsageTouchedRef.current = true;
-                              setMonthlyUsage(e.target.value);
-                              clearCalculateError("billInfo");
-                            }}
-                          />
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label ass-field-label">
-                            UNIT
-                          </label>
-                          <select
-                            className="form-select ass-field-control"
-                            value={usageUnit}
-                            onChange={(e) => setUsageUnit(e.target.value)}
-                          >
-                            <option value="">Select unit</option>
-                            <option value="kWh">kWh</option>
-                            <option value="units">Units</option>
-                          </select>
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label ass-field-label">
-                            AVERAGE MONTHLY ELECTRICITY SPEND (₦)
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ass-field-control${
-                              calculateErrors.billInfo ? " is-invalid" : ""
-                            }`}
-                            placeholder=""
-                            value={monthlySpend}
-                            aria-invalid={Boolean(calculateErrors.billInfo)}
-                            onChange={(e) => {
-                              const spend = formatIntegerWithCommas(
-                                e.target.value,
-                              );
-                              setMonthlySpend(spend);
-                              setMonthlyElectricityBill(spend);
-                              clearCalculateError("billInfo");
-                            }}
-                          />
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label ass-field-label">
-                            GRID TARIFF PER KWH
-                          </label>
-                          <input
-                            type="text"
-                            className="form-control ass-field-control"
-                            value={gridTariff}
-                            onChange={(e) => setGridTariff(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    {calculateErrors.billInfo && (
-                      <p className="ass-field-error mt-3 mb-0" role="alert">
-                        {calculateErrors.billInfo}
-                      </p>
-                    )}
-                  </div>
-                </div>
+                <BillDetailsPanel
+                  billFile={billFile}
+                  fileName={fileName}
+                  isExtracting={isExtractingBill}
+                  onFileChange={handleFileChange}
+                  onAnalyze={handleAnalyzeBill}
+                  billNotes={billNotes}
+                  onBillNotesChange={setBillNotes}
+                  billAiApplied={billAiApplied}
+                  monthlyUsage={monthlyUsage}
+                  onMonthlyUsageChange={(value) => {
+                    monthlyUsageTouchedRef.current = true;
+                    setMonthlyUsage(value);
+                    clearCalculateError("billInfo");
+                  }}
+                  usageUnit={usageUnit}
+                  onUsageUnitChange={setUsageUnit}
+                  monthlySpend={monthlySpend}
+                  onMonthlySpendChange={(value) => {
+                    const spend = formatIntegerWithCommas(value);
+                    setMonthlySpend(spend);
+                    setMonthlyElectricityBill(spend);
+                    clearCalculateError("billInfo");
+                  }}
+                  gridTariff={gridTariff}
+                  onGridTariffChange={setGridTariff}
+                  error={calculateErrors.billInfo}
+                />
               )}
 
               {inputMethod === "appliance" && (
@@ -2889,164 +2145,22 @@ function Assesement() {
                         </p>
                       </div>
                     </div>
-                    <div className="mt-1">
-                      {isPrefilling && (
-                        <div
-                          className="alert alert-info py-2 small"
-                          role="status"
-                        >
-                          Loading typical appliances for {selectedTemplate}...
-                        </div>
-                      )}
-                      <div className="table-container appliance-table-allow-dropdown">
-                        <table className="appliance-table mt-2">
-                          <thead>
-                            <tr>
-                              <th>APPLIANCE</th>
-                              <th>QTY</th>
-                              <th>HRS/DAY</th>
-                              <th>POWER (W)</th>
-                              <th>DAILY KWH</th>
-                              <th>ACTION</th>
-                              <th
-                                className="appliance-table-th-actions"
-                                scope="col"
-                                aria-label="Remove row"
-                              />
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {visibleApplianceCount === 0 && !isPrefilling && (
-                              <tr>
-                                <td
-                                  colSpan={6}
-                                  className="text-muted small py-3"
-                                >
-                                  {selectedTemplate
-                                    ? "No appliances for this template yet. Use Add Equipment to add your own."
-                                    : "Select a property template first to load appliances from the calculator."}
-                                </td>
-                              </tr>
-                            )}
-                            {paginatedApplianceEntries.map(
-                              ({ row: item, index }) => (
-                                <tr
-                                  key={item.id}
-                                  className={
-                                    openApplianceSelectRow === index
-                                      ? "appliance-select-row-is-open"
-                                      : undefined
-                                  }
-                                >
-                                  <td className="appliance-cell">
-                                    <ApplianceKindSelect
-                                      rowIndex={index}
-                                      catalog={equipmentCatalog}
-                                      valueKind={item.kind}
-                                      onPick={(kind) =>
-                                        handleRowChange(index, "kind", kind)
-                                      }
-                                      openRow={openApplianceSelectRow}
-                                      onOpenChange={setOpenApplianceSelectRow}
-                                      allowCustomName
-                                    />
-                                  </td>
-
-                                  <td>
-                                    <input
-                                      className="form-control ass-field-control ass-field-control--table"
-                                      type="number"
-                                      value={item.qty}
-                                      onChange={(e) =>
-                                        handleRowChange(
-                                          index,
-                                          "qty",
-                                          e.target.value,
-                                        )
-                                      }
-                                    />
-                                  </td>
-
-                                  <td>
-                                    <input
-                                      className="form-control ass-field-control ass-field-control--table"
-                                      type="number"
-                                      value={item.hours}
-                                      onChange={(e) =>
-                                        handleRowChange(
-                                          index,
-                                          "hours",
-                                          e.target.value,
-                                        )
-                                      }
-                                    />
-                                  </td>
-
-                                  <td>
-                                    <div className="inputs-text-bluess">
-                                      <input
-                                        type="number"
-                                        className="form-control ass-field-control ass-field-control--table"
-                                        value={item.power}
-                                        onChange={(e) =>
-                                          handleRowChange(
-                                            index,
-                                            "power",
-                                            e.target.value,
-                                          )
-                                        }
-                                      />
-                                    </div>
-                                  </td>
-
-                                  <td className="col-md-2 ">
-                                    <div className="inputs-text-bluess inputs-text-bluess--computed">
-                                      {calculateRowDailyKwh(item)}
-                                    </div>
-                                  </td>
-                                  <td className="appliance-table-td-actions text-center align-middle">
-                                    <button
-                                      type="button"
-                                      className="ass-row-remove-btn"
-                                      disabled={visibleApplianceCount <= 0}
-                                      aria-label="Remove equipment row"
-                                      onClick={() =>
-                                        removeEquipmentRow(false, index)
-                                      }
-                                    >
-                                      <Trash2
-                                        size={18}
-                                        strokeWidth={2}
-                                        aria-hidden
-                                      />
-                                    </button>
-                                  </td>
-                                </tr>
-                              ),
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                      <TablePagination
-                        totalRows={visibleApplianceCount}
-                        page={appliancePage}
-                        onPageChange={setAppliancePage}
-                      />
-                      <div className="buttons-actions bottom-bttns d-flex flex-wrap gap-3 mt-3">
-                        <button
-                          type="button"
-                          className="dashed-btn"
-                          onClick={() => addEquipmentRow(false)}
-                        >
-                          <span className="plus">+</span> Add Equipment
-                        </button>
-                      </div>
-                      {calculateErrors.applianceLoad && (
-                        <p className="ass-field-error mt-3 mb-0" role="alert">
-                          {calculateErrors.applianceLoad}
-                        </p>
-                      )}
-                    </div>
+                    <EquipmentTable
+                      variant="appliance"
+                      entries={paginatedApplianceEntries}
+                      visibleCount={visibleApplianceCount}
+                      page={appliancePage}
+                      onPageChange={setAppliancePage}
+                      catalog={equipmentCatalog}
+                      openRow={openApplianceSelectRow}
+                      onOpenRowChange={setOpenApplianceSelectRow}
+                      onRowChange={handleRowChange}
+                      onAdd={() => addEquipmentRow(false)}
+                      onRemove={(index) => removeEquipmentRow(false, index)}
+                      isPrefilling={isPrefilling}
+                      selectedTemplate={selectedTemplate}
+                      error={calculateErrors.applianceLoad}
+                    />
                   </div>
                 </div>
               )}
@@ -3068,147 +2182,20 @@ function Assesement() {
                     </div>
                   </div>
 
-                  <div className="mt-4">
-                    <div className="table-container appliance-table-allow-dropdown">
-                      <table className="appliance-table">
-                        <thead>
-                          <tr>
-                            <th>EQUIPMENT</th>
-                            <th>RATED POWER (W)</th>
-                            <th>QTY</th>
-                            <th>Hrs/Day</th>
-                            <th>DAILY KWH</th>
-                            <th>ACTION</th>
-                            <th
-                              className="appliance-table-th-actions"
-                              scope="col"
-                              aria-label="Remove row"
-                            />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {paginatedCustomEntries.map(
-                            ({ row: item, index }) => (
-                              <tr
-                                key={item.id}
-                                className={
-                                  openApplianceSelectRow === index
-                                    ? "appliance-select-row-is-open"
-                                    : undefined
-                                }
-                              >
-                                <td className="appliance-cell">
-                                  <ApplianceKindSelect
-                                    rowIndex={index}
-                                    catalog={equipmentCatalog}
-                                    valueKind={item.kind}
-                                    onPick={(kind) =>
-                                      handleRowChange(index, "kind", kind)
-                                    }
-                                    openRow={openApplianceSelectRow}
-                                    onOpenChange={setOpenApplianceSelectRow}
-                                    allowCustomName
-                                  />
-                                </td>
-
-                                <td>
-                                  <input
-                                    className="form-control ass-field-control ass-field-control--table"
-                                    type="number"
-                                    value={item.power}
-                                    onChange={(e) =>
-                                      handleRowChange(
-                                        index,
-                                        "power",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-
-                                <td>
-                                  <input
-                                    className="form-control ass-field-control ass-field-control--table"
-                                    type="number"
-                                    value={item.qty}
-                                    onChange={(e) =>
-                                      handleRowChange(
-                                        index,
-                                        "qty",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-
-                                <td>
-                                  <input
-                                    className="form-control ass-field-control ass-field-control--table"
-                                    type="number"
-                                    value={item.hours}
-                                    onChange={(e) =>
-                                      handleRowChange(
-                                        index,
-                                        "hours",
-                                        e.target.value,
-                                      )
-                                    }
-                                  />
-                                </td>
-
-                                <td className="col-md-2">
-                                  <div className="inputs-text-bluess inputs-text-bluess--computed">
-                                    {calculateRowDailyKwh(item)}
-                                  </div>
-                                </td>
-
-                                <td className="appliance-table-td-actions text-center align-middle">
-                                  <button
-                                    type="button"
-                                    className="ass-row-remove-btn"
-                                    disabled={
-                                      visibleCustomCount <= MIN_EQUIP_ROWS
-                                    }
-                                    aria-label="Remove equipment row"
-                                    onClick={() =>
-                                      removeEquipmentRow(true, index)
-                                    }
-                                  >
-                                    <Trash2
-                                      size={18}
-                                      strokeWidth={2}
-                                      aria-hidden
-                                    />
-                                  </button>
-                                </td>
-                              </tr>
-                            ),
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <TablePagination
-                      totalRows={visibleCustomCount}
-                      page={customPage}
-                      onPageChange={setCustomPage}
-                    />
-
-                    <div className="buttons-actions bottom-bttns d-flex flex-wrap gap-3 mt-3">
-                      <button
-                        type="button"
-                        className="dashed-btn"
-                        onClick={() => addEquipmentRow(true)}
-                      >
-                        <span className="plus">+</span> Add Equipment
-                      </button>
-                    </div>
-                    {calculateErrors.customLoad && (
-                      <p className="ass-field-error mt-3 mb-0" role="alert">
-                        {calculateErrors.customLoad}
-                      </p>
-                    )}
-                  </div>
+                  <EquipmentTable
+                    variant="custom"
+                    entries={paginatedCustomEntries}
+                    visibleCount={visibleCustomCount}
+                    page={customPage}
+                    onPageChange={setCustomPage}
+                    catalog={equipmentCatalog}
+                    openRow={openApplianceSelectRow}
+                    onOpenRowChange={setOpenApplianceSelectRow}
+                    onRowChange={handleRowChange}
+                    onAdd={() => addEquipmentRow(true)}
+                    onRemove={(index) => removeEquipmentRow(true, index)}
+                    error={calculateErrors.customLoad}
+                  />
                 </div>
               )}
 

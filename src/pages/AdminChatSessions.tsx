@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import FeedbackToast from "../components/FeedbackToast";
 import { useFeedbackToast } from "../hooks/useFeedbackToast";
@@ -26,6 +26,12 @@ export default function AdminChatSessions() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminChatSessionDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const transcriptRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    transcriptRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [selectedId, loadingDetail]);
 
   const loadList = async (mode: "" | "faq" | "assessment" = modeFilter) => {
     setIsLoading(true);
@@ -185,7 +191,11 @@ export default function AdminChatSessions() {
       </div>
 
       {selectedId && (
-        <div className="admin-panel" style={{ marginTop: "1.25rem" }}>
+        <div
+          ref={transcriptRef}
+          className="admin-panel"
+          style={{ marginTop: "1.25rem" }}
+        >
           <div className="admin-panel-toolbar">
             <div>
               <h2 className="admin-panel-title" style={{ margin: 0 }}>

@@ -81,11 +81,48 @@ export default function AdminBillInput() {
         </p>
       </div>
 
-      <div className="admin-panel">
-        <div className="admin-panel-toolbar">
-          <div className="admin-meta">
-            Last updated: {formatDate(meta?.updatedAt ?? null)}
+      <div className="admin-panel admin-prompt-card admin-prompt-card-solo">
+        <div className="admin-prompt-card-head">
+          <div>
+            <h2 className="admin-prompt-card-title">Bill analyzer prompt</h2>
+            <p className="admin-prompt-card-desc">
+              System prompt used when a visitor uploads a monthly bill and
+              clicks Analyze Bill.
+            </p>
           </div>
+          <div className="admin-prompt-status">
+            {!isLoading && meta && (
+              <span
+                className={`admin-prompt-badge${prompt !== meta.value ? " is-dirty" : " is-saved"}`}
+              >
+                {prompt !== meta.value ? "Unsaved changes" : "Saved"}
+              </span>
+            )}
+            <span className="admin-prompt-updated">
+              Last updated: {formatDate(meta?.updatedAt ?? null)}
+            </span>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <p className="admin-muted">Loading prompt...</p>
+        ) : (
+          <textarea
+            className="admin-prompt-textarea admin-chatbot-prompt-editor"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            rows={22}
+            spellCheck={false}
+            disabled={isSaving}
+            aria-label="Bill analyzer prompt"
+          />
+        )}
+
+        <div className="admin-prompt-card-foot">
+          <span className="admin-prompt-count">
+            {prompt.length.toLocaleString()} characters ·{" "}
+            {prompt ? prompt.split("\n").length : 0} lines
+          </span>
           <div className="admin-panel-actions">
             <button
               type="button"
@@ -105,19 +142,6 @@ export default function AdminBillInput() {
             </button>
           </div>
         </div>
-
-        {isLoading ? (
-          <p className="admin-muted">Loading prompt...</p>
-        ) : (
-          <textarea
-            className="admin-prompt-textarea"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            rows={22}
-            spellCheck={false}
-            disabled={isSaving}
-          />
-        )}
       </div>
     </div>
   );

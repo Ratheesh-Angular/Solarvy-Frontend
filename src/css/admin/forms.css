@@ -382,3 +382,427 @@
   white-space: pre-wrap;
   color: #1e293b;
 }
+
+/* Chatbot prompts admin page */
+.admin-prompt-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-prompt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+  background: transparent;
+  color: var(--admin-muted);
+  font-family: var(--admin-font);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-prompt-tab:hover {
+  color: var(--admin-ink);
+  background: var(--admin-hover);
+}
+
+.admin-prompt-tab.is-active {
+  background: var(--admin-surface);
+  border-color: var(--admin-border);
+  color: var(--admin-navy);
+}
+
+.admin-prompt-dirty-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.admin-prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top-left-radius: 0;
+}
+
+.admin-prompt-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.admin-prompt-card-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--admin-ink);
+}
+
+.admin-prompt-card-desc {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--admin-muted);
+}
+
+.admin-prompt-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.admin-prompt-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.admin-prompt-badge.is-saved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.admin-prompt-badge.is-dirty {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.admin-prompt-updated {
+  font-size: 10px;
+  color: var(--admin-muted);
+}
+
+.admin-prompt-textarea.admin-chatbot-prompt-editor {
+  min-height: 0;
+  height: calc(100vh - 340px);
+  min-height: 320px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+.admin-prompt-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.admin-prompt-count {
+  font-size: 10.5px;
+  color: var(--admin-muted);
+}
+
+.admin-prompt-hint {
+  color: var(--admin-subtle);
+}
+
+/* Chatbot FAQs admin page */
+.admin-faqx-panel .admin-btn,
+.admin-faqx-editor .admin-btn {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.admin-faqx-editor {
+  margin-bottom: 14px;
+  border-left: 3px solid var(--admin-navy);
+}
+
+.admin-faqx-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.admin-faqx-editor-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--admin-ink);
+}
+
+.admin-faqx-editor-hint {
+  font-size: 10.5px;
+  color: var(--admin-muted);
+}
+
+.admin-faqx-editor-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--admin-border);
+}
+
+.admin-shell .admin-faqx-editor .admin-faq-form .admin-field > span {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.admin-shell .admin-faqx-editor .admin-faq-form .admin-field input.admin-input,
+.admin-shell .admin-faqx-editor .admin-faq-form .admin-field textarea.admin-prompt-textarea {
+  font-size: 12px;
+}
+
+.admin-shell .admin-faqx-editor .admin-faq-form .admin-field input.admin-input {
+  height: 30px;
+}
+
+.admin-shell .admin-faqx-editor .admin-faq-form .admin-field textarea.admin-prompt-textarea {
+  min-height: 110px;
+  line-height: 1.5;
+}
+
+.admin-faqx-editor .admin-field-checkbox span {
+  font-size: 12px;
+}
+
+.admin-faqx-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.admin-page .admin-faqx-toolbar input.admin-faqx-search {
+  flex: 1 1 220px;
+  width: auto !important;
+  max-width: 320px !important;
+  height: 30px;
+  font-size: 12px;
+}
+
+.admin-faqx-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.admin-faqx-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
+  background: var(--admin-surface);
+  color: var(--admin-muted);
+  font-family: var(--admin-font);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-faqx-chip:hover {
+  background: var(--admin-hover);
+}
+
+.admin-faqx-chip.is-active {
+  background: var(--admin-active-bg);
+  border-color: var(--admin-navy);
+  color: var(--admin-navy);
+}
+
+.admin-faqx-toolbar-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.admin-faqx-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  overflow: hidden;
+}
+
+.admin-faqx-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-faqx-item:last-child {
+  border-bottom: none;
+}
+
+.admin-faqx-item:hover {
+  background: #fafbfd;
+}
+
+.admin-faqx-item.is-editing {
+  background: var(--admin-active-bg);
+}
+
+.admin-faqx-item.is-inactive .admin-faqx-question,
+.admin-faqx-item.is-inactive .admin-faqx-answer {
+  opacity: 0.6;
+}
+
+.admin-faqx-switch {
+  flex: 0 0 auto;
+  position: relative;
+  width: 28px;
+  height: 16px;
+  margin-top: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--admin-border-strong);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.admin-faqx-switch[aria-checked="true"] {
+  background: #16a34a;
+}
+
+.admin-faqx-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.admin-faqx-switch[aria-checked="true"] .admin-faqx-switch-knob {
+  transform: translateX(12px);
+}
+
+.admin-faqx-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.admin-faqx-question {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: var(--admin-font);
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--admin-navy);
+  cursor: pointer;
+}
+
+.admin-faqx-answer {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #475569;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.admin-faqx-answer.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.admin-faqx-meta {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--admin-subtle);
+}
+
+.admin-faqx-status.is-on {
+  color: #166534;
+}
+
+.admin-faqx-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+}
+
+.admin-faqx-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  font-size: 12px;
+  color: var(--admin-muted);
+}
+
+.admin-faqx-empty p {
+  margin: 0;
+}
+
+.admin-faqx-foot {
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--admin-muted);
+}
+
+/* Collapsible help text (prompt pages) */
+.admin-prompt-details {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--admin-muted);
+}
+
+.admin-prompt-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--admin-navy);
+  width: fit-content;
+}
+
+.admin-prompt-details-body {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  border-radius: 0 var(--admin-radius-sm) var(--admin-radius-sm) 0;
+  line-height: 1.5;
+}
+
+.admin-prompt-details-body p {
+  margin: 0 0 4px;
+}
+
+.admin-prompt-details-body p:last-child {
+  margin-bottom: 0;
+}
+
+.admin-prompt-card .admin-btn {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.admin-prompt-card.admin-prompt-card-solo {
+  border-top-left-radius: var(--admin-radius);
+}

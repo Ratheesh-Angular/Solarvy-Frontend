@@ -93,19 +93,30 @@ export default function AdminRecommendations() {
             ? "This system prompt trains OpenAI to write the short “What this means” blurb inside Quick Snapshot on the assessment results page. The model receives the full assessment form and all Excel outputs as JSON under ASSESSMENT_CONTEXT."
             : "This system prompt trains OpenAI to write the AI Recommendation on the assessment results page. The model receives the full assessment form and all Excel outputs as JSON under ASSESSMENT_CONTEXT."}
         </p>
-        <p className="admin-page-subtitle">
-          Available form values include property type, template, country, city,
-          power setup, objective, input method, roof area, backup duration, bill
-          fields, and appliance or custom load rows. Excel values include sizing,
-          costs, savings, payback, diesel, shares, system class,
-          primaryRecommendation, confidenceNote, disclaimer, the strategy
-          comparison table, and summary cells. Changes apply to new completions
-          and to assessments that do not yet have stored AI text
-          {isQuickSnapshot ? " for Quick Snapshot" : ""}.
-        </p>
+        <details className="admin-prompt-details">
+          <summary>What data can the prompt use?</summary>
+          <div className="admin-prompt-details-body">
+            <p>
+              <strong>Form values:</strong> property type, template, country,
+              city, power setup, objective, input method, roof area, backup
+              duration, bill fields, and appliance or custom load rows.
+            </p>
+            <p>
+              <strong>Excel values:</strong> sizing, costs, savings, payback,
+              diesel, shares, system class, primaryRecommendation,
+              confidenceNote, disclaimer, the strategy comparison table, and
+              summary cells.
+            </p>
+            <p>
+              Changes apply to new completions and to assessments that do not
+              yet have stored AI text
+              {isQuickSnapshot ? " for Quick Snapshot" : ""}.
+            </p>
+          </div>
+        </details>
       </div>
 
-      <div className="admin-tabs">
+      <div className="admin-prompt-tabs" role="tablist">
         {(
           [
             ["assessment-result", "Assessment Result Recommendation"],
@@ -115,7 +126,9 @@ export default function AdminRecommendations() {
           <button
             key={key}
             type="button"
-            className={`admin-tab${tab === key ? " is-active" : ""}`}
+            role="tab"
+            aria-selected={tab === key}
+            className={`admin-prompt-tab${tab === key ? " is-active" : ""}`}
             onClick={() => setTab(key)}
             disabled={isSaving}
           >
@@ -124,11 +137,51 @@ export default function AdminRecommendations() {
         ))}
       </div>
 
-      <div className="admin-panel">
-        <div className="admin-panel-toolbar">
-          <div className="admin-meta">
-            Last updated: {formatDate(meta?.updatedAt ?? null)}
+      <div className="admin-panel admin-prompt-card">
+        <div className="admin-prompt-card-head">
+          <div>
+            <h2 className="admin-prompt-card-title">
+              {isQuickSnapshot
+                ? "Quick Snapshot prompt"
+                : "Assessment result prompt"}
+            </h2>
+            <p className="admin-prompt-card-desc">
+              System prompt sent to OpenAI along with ASSESSMENT_CONTEXT.
+            </p>
           </div>
+          <div className="admin-prompt-status">
+            {!isLoading && meta && (
+              <span
+                className={`admin-prompt-badge${prompt !== meta.value ? " is-dirty" : " is-saved"}`}
+              >
+                {prompt !== meta.value ? "Unsaved changes" : "Saved"}
+              </span>
+            )}
+            <span className="admin-prompt-updated">
+              Last updated: {formatDate(meta?.updatedAt ?? null)}
+            </span>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <p className="admin-muted">Loading prompt...</p>
+        ) : (
+          <textarea
+            className="admin-prompt-textarea admin-chatbot-prompt-editor"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            rows={22}
+            spellCheck={false}
+            disabled={isSaving}
+            aria-label="Recommendation prompt"
+          />
+        )}
+
+        <div className="admin-prompt-card-foot">
+          <span className="admin-prompt-count">
+            {prompt.length.toLocaleString()} characters ·{" "}
+            {prompt ? prompt.split("\n").length : 0} lines
+          </span>
           <div className="admin-panel-actions">
             <button
               type="button"
@@ -148,19 +201,6 @@ export default function AdminRecommendations() {
             </button>
           </div>
         </div>
-
-        {isLoading ? (
-          <p className="admin-muted">Loading prompt...</p>
-        ) : (
-          <textarea
-            className="admin-prompt-textarea"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            rows={22}
-            spellCheck={false}
-            disabled={isSaving}
-          />
-        )}
       </div>
     </div>
   );

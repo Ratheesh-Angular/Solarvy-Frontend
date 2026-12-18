@@ -1,15 +1,140 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError, sendChatMessage, type ChatMode } from "../lib/api";
 import {
   completeAssessmentDraft,
   getAssessmentDraft,
 } from "../lib/assessmentApi";
+import { formatIntegerWithCommas } from "../lib/assessmentConstants";
+import { useSimulatedProgress } from "../lib/useSimulatedProgress";
+import ChatLoadDetailsModal, {
+  type LoadDetailsMethod,
+} from "./ChatLoadDetailsModal";
 import { useOptionalAssessmentDraftBridge } from "../contexts/AssessmentDraftBridge";
+import solarvyMark from "../assets/images/favicon.png";
 import "../css/chatbot.css";
 
-const CHAT_SESSION_KEY = "solarvy_chat_session_id";
+/** Legacy single-session key (shared by both modes); only cleared now. */
+const LEGACY_CHAT_SESSION_KEY = "solarvy_chat_session_id";
+const CHAT_SESSION_KEYS: Record<ChatMode, string> = {
+  faq: "solarvy_chat_session_id_faq",
+  assessment: "solarvy_chat_session_id_assessment",
+};
+
+const LOAD_FIELD_ACTIONS: Record<
+  string,
+  { method: LoadDetailsMethod; label: string }
+> = {
+  monthlyElectricityBill: { method: "bill", label: "Add bill details" },
+  "appliance.rows": { method: "appliance", label: "Review appliances" },
+  "custom.rows": { method: "custom", label: "Add custom equipment" },
+};
 const MAX_INPUT_LENGTH = 1000;
+
+/** Known site paths → visitor-facing labels (never show the raw path). */
+const CHAT_PATH_LABELS: Record<string, string> = {
+  "/start-assessment": "Start assessment",
+  "/how-it-works": "How it works",
+  "/sample-results": "Sample results",
+  "/who-its-for": "Who it's for",
+  "/matched-installers": "Matched installers",
+  "/expert-review": "Expert review",
+  "/request-intro": "Request intro",
+  "/contact": "Contact",
+};
+
+const CHAT_LABEL_TO_PATH: Record<string, string> = Object.fromEntries(
+  Object.entries(CHAT_PATH_LABELS).map(([path, label]) => [
+    label.toLowerCase(),
+    path,
+  ]),
+);
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const CHAT_PATH_PATTERN = Object.keys(CHAT_PATH_LABELS)
+  .sort((a, b) => b.length - a.length)
+  .map(escapeRegExp)
+  .join("|");
+
+/** Multi-word labels only — avoids linking everyday words like "Contact". */
+const CHAT_LABEL_PATTERN = Object.values(CHAT_PATH_LABELS)
+  .filter((label) => label.includes(" "))
+  .sort((a, b) => b.length - a.length)
+  .map(escapeRegExp)
+  .join("|");
+
+/** Match markdown links, bolded/bare paths, or multi-word friendly labels. */
+const CHAT_LINK_TOKEN_RE = new RegExp(
+  `\\[([^\\]]+)\\]\\((${CHAT_PATH_PATTERN})(?:\\?[^\\s\\)]*)?\\)|` +
+    `\\*\\*(${CHAT_PATH_PATTERN})(?:\\?[^\\s\\*]*)?\\*\\*|` +
+    `(${CHAT_PATH_PATTERN})(?:\\?[^\\s\\*\\)\\].,;:!?]*)?|` +
+    `\\*\\*(${CHAT_LABEL_PATTERN})\\*\\*|` +
+    `(${CHAT_LABEL_PATTERN})`,
+  "gi",
+);
+
+function stripMarkdownNoise(text: string): string {
+  return text.replace(/\*\*/g, "");
+}
+
+function renderChatContent(
+  content: string,
+  onNavigate: () => void,
+): ReactNode {
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  CHAT_LINK_TOKEN_RE.lastIndex = 0;
+
+  while ((match = CHAT_LINK_TOKEN_RE.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(stripMarkdownNoise(content.slice(lastIndex, match.index)));
+    }
+
+    const mdLabel = match[1]?.trim();
+    const pathname = (match[2] || match[3] || match[4] || "").toLowerCase();
+    const namedLabel = match[5] || match[6];
+    const queryMatch = match[0].match(/\?[^)\s*]*/);
+    const linkTo = pathname
+      ? pathname + (queryMatch ? queryMatch[0] : "")
+      : (namedLabel && CHAT_LABEL_TO_PATH[namedLabel.toLowerCase()]) || "/";
+    const label =
+      (mdLabel && stripMarkdownNoise(mdLabel)) ||
+      (namedLabel && stripMarkdownNoise(namedLabel)) ||
+      CHAT_PATH_LABELS[pathname] ||
+      "Open page";
+
+    nodes.push(
+      <Link
+        key={`chat-link-${key++}`}
+        to={linkTo}
+        className="sv-chatbot-inline-link"
+        onClick={onNavigate}
+      >
+        {label}
+      </Link>,
+    );
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < content.length) {
+    nodes.push(stripMarkdownNoise(content.slice(lastIndex)));
+  }
+
+  return nodes.length > 0 ? nodes : stripMarkdownNoise(content);
+}
 
 type ChatRole = "user" | "assistant";
 
@@ -26,32 +151,51 @@ const FAQ_SUGGESTIONS = [
   "Who is Solarvy for?",
 ];
 
-const MISSING_LABELS: Record<string, string> = {
-  propertyType: "Property type",
-  template: "Template",
-  powerSetup: "Power setup",
-  gridUnavailableBand: "Grid unavailability",
-  mainObjective: "Main objective",
-  country: "Country",
-  city: "State / city",
-  backupDuration: "Backup duration",
-  inputMethod: "Input method",
-  monthlyElectricityBill: "Monthly bill",
-  "appliance.rows": "Appliances",
-  "custom.rows": "Custom equipment",
+/** One independent conversation per chat mode. */
+type ChatThread = {
+  messages: ChatMessage[];
+  sessionId: string | null;
+  suggestedReplies: string[];
+  missingFields: string[];
+  readyToComplete: boolean;
+  lastFailedMessage: string | null;
 };
 
-function loadSessionId(): string | null {
+function createThread(sessionId: string | null = null): ChatThread {
+  return {
+    messages: [],
+    sessionId,
+    suggestedReplies: [],
+    missingFields: [],
+    readyToComplete: false,
+    lastFailedMessage: null,
+  };
+}
+
+function loadInitialThreads(): Record<ChatMode, ChatThread> {
   try {
-    return localStorage.getItem(CHAT_SESSION_KEY);
+    // Drop the old shared session so its mixed history never resurfaces.
+    localStorage.removeItem(LEGACY_CHAT_SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+  return {
+    faq: createThread(loadSessionId("faq")),
+    assessment: createThread(loadSessionId("assessment")),
+  };
+}
+
+function loadSessionId(mode: ChatMode): string | null {
+  try {
+    return localStorage.getItem(CHAT_SESSION_KEYS[mode]);
   } catch {
     return null;
   }
 }
 
-function saveSessionId(id: string) {
+function saveSessionId(mode: ChatMode, id: string) {
   try {
-    localStorage.setItem(CHAT_SESSION_KEY, id);
+    localStorage.setItem(CHAT_SESSION_KEYS[mode], id);
   } catch {
     /* ignore */
   }
@@ -59,7 +203,9 @@ function saveSessionId(id: string) {
 
 function clearSessionId() {
   try {
-    localStorage.removeItem(CHAT_SESSION_KEY);
+    localStorage.removeItem(LEGACY_CHAT_SESSION_KEY);
+    localStorage.removeItem(CHAT_SESSION_KEYS.faq);
+    localStorage.removeItem(CHAT_SESSION_KEYS.assessment);
   } catch {
     /* ignore */
   }
@@ -74,14 +220,9 @@ function ChatIcon({ className }: { className?: string }) {
       aria-hidden="true"
     >
       <path
-        d="M7.5 19.5 4 21l1.2-3.6A8.5 8.5 0 1 1 12 20.5a8.4 8.4 0 0 1-4.5-1Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
+        d="M19 3H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h1.2v3.35a.85.85 0 0 0 1.35.69L12.1 17H19a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3Z"
+        fill="currentColor"
       />
-      <circle cx="9" cy="12" r="1" fill="currentColor" />
-      <circle cx="12" cy="12" r="1" fill="currentColor" />
-      <circle cx="15" cy="12" r="1" fill="currentColor" />
     </svg>
   );
 }
@@ -118,20 +259,6 @@ function SendIcon() {
   );
 }
 
-function SunMark() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.8" />
-      <path
-        d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export default function ChatbotWidget() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -144,19 +271,46 @@ export default function ChatbotWidget() {
 
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [sessionId, setSessionId] = useState<string | null>(() => loadSessionId());
+  const [threads, setThreads] = useState<Record<ChatMode, ChatThread>>(
+    loadInitialThreads,
+  );
   const [isSending, setIsSending] = useState(false);
   const [mode, setMode] = useState<ChatMode | null>(null);
   const [draftId, setDraftId] = useState<number | null>(
     () => draftBridge?.draftId ?? null,
   );
-  const [missingFields, setMissingFields] = useState<string[]>([]);
-  const [suggestedReplies, setSuggestedReplies] = useState<string[]>([]);
-  const [readyToComplete, setReadyToComplete] = useState(false);
+  const [fuelSpend, setFuelSpend] = useState("");
+  const [loadModalMethod, setLoadModalMethod] =
+    useState<LoadDetailsMethod | null>(null);
   const [isCompleting, setIsCompleting] = useState(false);
-  const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(
-    null,
+  const [roofArea, setRoofArea] = useState("");
+  const completeProgress = useSimulatedProgress(isCompleting, 5000);
+
+  // The visible conversation is always the active mode's own thread.
+  const {
+    messages,
+    suggestedReplies,
+    missingFields,
+    readyToComplete,
+    lastFailedMessage,
+  } = threads[mode ?? "faq"];
+
+  const updateThread = useCallback(
+    (
+      target: ChatMode,
+      patch:
+        | Partial<ChatThread>
+        | ((thread: ChatThread) => Partial<ChatThread>),
+    ) => {
+      setThreads((prev) => ({
+        ...prev,
+        [target]: {
+          ...prev[target],
+          ...(typeof patch === "function" ? patch(prev[target]) : patch),
+        },
+      }));
+    },
+    [],
   );
 
   const isAdminRoute = location.pathname.startsWith("/admin");
@@ -179,7 +333,7 @@ export default function ChatbotWidget() {
   }, [messages, isSending, open, suggestedReplies, readyToComplete]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || loadModalMethod) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -189,26 +343,44 @@ export default function ChatbotWidget() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, loadModalMethod]);
 
-  const selectMode = useCallback((next: ChatMode) => {
-    setMode(next);
-    setSuggestedReplies([]);
-    setMissingFields([]);
-    setReadyToComplete(false);
-    setLastFailedMessage(null);
-    if (next === "faq") {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `sys-${Date.now()}`,
-          role: "assistant",
-          content:
-            "Ask me anything about Solarvy, solar energy, or next steps. Your assessment draft is still saved if you need it.",
-        },
-      ]);
-    }
-  }, []);
+  const assessmentStarted = threads.assessment.messages.length > 0;
+
+  const selectMode = useCallback(
+    (next: ChatMode) => {
+      setMode(next);
+      // Each mode keeps its own thread; only seed the FAQ intro once.
+      if (next === "faq") {
+        // Only mention the saved draft once the assessment chat has been opened.
+        const introContent = `Ask me anything about Solarvy, solar energy, or next steps.${
+          assessmentStarted
+            ? " Your assessment draft is still saved if you need it."
+            : ""
+        }`;
+        updateThread("faq", (thread) =>
+          thread.messages.length > 0
+            ? {
+                messages: thread.messages.map((message) =>
+                  message.id.startsWith("sys-")
+                    ? { ...message, content: introContent }
+                    : message,
+                ),
+              }
+            : {
+                messages: [
+                  {
+                    id: `sys-${Date.now()}`,
+                    role: "assistant",
+                    content: introContent,
+                  },
+                ],
+              },
+        );
+      }
+    },
+    [updateThread, assessmentStarted],
+  );
 
   const sendMessage = useCallback(
     async (rawText: string, activeMode: ChatMode = mode || "faq") => {
@@ -216,15 +388,17 @@ export default function ChatbotWidget() {
       if (!text || isSending) return;
 
       if (text.length > MAX_INPUT_LENGTH) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `err-${Date.now()}`,
-            role: "assistant",
-            content: `Please keep your message under ${MAX_INPUT_LENGTH} characters.`,
-            isError: true,
-          },
-        ]);
+        updateThread(activeMode, (thread) => ({
+          messages: [
+            ...thread.messages,
+            {
+              id: `err-${Date.now()}`,
+              role: "assistant",
+              content: `Please keep your message under ${MAX_INPUT_LENGTH} characters.`,
+              isError: true,
+            },
+          ],
+        }));
         return;
       }
 
@@ -236,10 +410,14 @@ export default function ChatbotWidget() {
         content: text,
       };
 
-      setMessages((prev) => [...prev, userMessage]);
+      const sessionId = threads[activeMode].sessionId;
+
+      updateThread(activeMode, (thread) => ({
+        messages: [...thread.messages, userMessage],
+        lastFailedMessage: null,
+      }));
       setInput("");
       setIsSending(true);
-      setLastFailedMessage(null);
 
       try {
         const result = await sendChatMessage({
@@ -250,8 +428,8 @@ export default function ChatbotWidget() {
         });
 
         if (result.sessionId && result.sessionId !== sessionId) {
-          setSessionId(result.sessionId);
-          saveSessionId(result.sessionId);
+          updateThread(activeMode, { sessionId: result.sessionId });
+          saveSessionId(activeMode, result.sessionId);
         }
 
         if (result.mode === "assessment") {
@@ -263,96 +441,109 @@ export default function ChatbotWidget() {
               "chat",
             );
           }
-          setMissingFields(result.missingFields ?? []);
-          setSuggestedReplies(result.suggestedReplies ?? []);
-          setReadyToComplete(Boolean(result.readyToComplete));
+          updateThread(activeMode, {
+            missingFields: result.missingFields ?? [],
+            suggestedReplies: result.suggestedReplies ?? [],
+            readyToComplete: Boolean(result.readyToComplete),
+          });
         } else {
-          setSuggestedReplies([]);
-          setReadyToComplete(false);
+          updateThread(activeMode, {
+            suggestedReplies: [],
+            readyToComplete: false,
+          });
         }
 
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `a-${Date.now()}`,
-            role: "assistant",
-            content: result.reply,
-          },
-        ]);
+        updateThread(activeMode, (thread) => ({
+          messages: [
+            ...thread.messages,
+            {
+              id: `a-${Date.now()}`,
+              role: "assistant",
+              content: result.reply,
+            },
+          ],
+        }));
       } catch (error) {
         const message =
           error instanceof ApiError
             ? error.message
             : "Sorry — I couldn't reach Solarvy support right now. Please try again in a moment.";
 
-        setLastFailedMessage(text);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `err-${Date.now()}`,
-            role: "assistant",
-            content: message,
-            isError: true,
-          },
-        ]);
+        updateThread(activeMode, (thread) => ({
+          lastFailedMessage: text,
+          messages: [
+            ...thread.messages,
+            {
+              id: `err-${Date.now()}`,
+              role: "assistant",
+              content: message,
+              isError: true,
+            },
+          ],
+        }));
       } finally {
         setIsSending(false);
       }
     },
-    [isSending, sessionId, mode, draftId, draftBridge],
+    [isSending, threads, mode, draftId, draftBridge, updateThread],
   );
 
   const startAssessmentMode = useCallback(() => {
     setMode("assessment");
-    setSuggestedReplies([]);
-    setMissingFields([]);
-    setReadyToComplete(false);
-    setLastFailedMessage(null);
+    // Returning to an existing assessment thread restores it as-is.
+    if (threads.assessment.messages.length > 0) return;
     void sendMessage(
       "I'd like help completing my solar assessment.",
       "assessment",
     );
-  }, [sendMessage]);
+  }, [sendMessage, threads.assessment.messages.length]);
 
   const clearChat = useCallback(() => {
-    setMessages([]);
+    setThreads({ faq: createThread(), assessment: createThread() });
     setMode(null);
     setInput("");
-    setSuggestedReplies([]);
-    setMissingFields([]);
-    setReadyToComplete(false);
-    setLastFailedMessage(null);
-    setSessionId(null);
     clearSessionId();
   }, []);
 
   const handleComplete = useCallback(async () => {
     const id = draftId ?? draftBridge?.draftId;
-    if (!id || isCompleting) return;
+    if (!id || isCompleting || completeProgress.visible) return;
     setIsCompleting(true);
     try {
       const draft = await getAssessmentDraft(id);
       const result = await completeAssessmentDraft(id, draft.formData);
-      setReadyToComplete(false);
+      // Let the progress bar reach 100% before leaving the chat.
+      setIsCompleting(false);
+      await new Promise((resolve) => window.setTimeout(resolve, 700));
+      updateThread("assessment", { readyToComplete: false });
       setOpen(false);
       navigate(`/assessment-result?assessment=${result.id}`);
     } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `err-${Date.now()}`,
-          role: "assistant",
-          content:
-            error instanceof ApiError
-              ? error.message
-              : "Unable to complete the assessment from chat. Open the form to finish, or try again.",
-          isError: true,
-        },
-      ]);
+      updateThread("assessment", (thread) => ({
+        messages: [
+          ...thread.messages,
+          {
+            id: `err-${Date.now()}`,
+            role: "assistant",
+            content:
+              error instanceof ApiError
+                ? error.message
+                : "Unable to complete the assessment from chat. Open the form to finish, or try again.",
+            isError: true,
+          },
+        ],
+      }));
     } finally {
       setIsCompleting(false);
     }
-  }, [draftId, draftBridge?.draftId, isCompleting, navigate]);
+  }, [
+    draftId,
+    draftBridge?.draftId,
+    isCompleting,
+    completeProgress.visible,
+    navigate,
+    updateThread,
+  ]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -373,17 +564,15 @@ export default function ChatbotWidget() {
 
   if (isAdminRoute) return null;
 
-  const showWelcome = messages.length === 0 && !isSending && mode == null;
-  const filledHint =
-    mode === "assessment" && missingFields.length
-      ? `Still need: ${missingFields
-          .slice(0, 3)
-          .map((f) => MISSING_LABELS[f] || f)
-          .join(", ")}${missingFields.length > 3 ? "…" : ""}`
-      : mode === "assessment" && readyToComplete
-        ? "Draft looks complete — finish to see results."
-        : null;
+  // "See results" is shown once, as the progress button (readyToComplete).
+  const visibleSuggestions = suggestedReplies.filter(
+    (suggestion) =>
+      !/^(see results|complete my assessment|complete assessment)$/i.test(
+        suggestion.trim(),
+      ),
+  );
 
+  const showWelcome = messages.length === 0 && !isSending && mode == null;
   return (
     <div className="sv-chatbot">
       <div
@@ -398,17 +587,18 @@ export default function ChatbotWidget() {
       >
         <header className="sv-chatbot-header">
           <div className="sv-chatbot-avatar">
-            <SunMark />
+            <img
+              src={solarvyMark}
+              alt=""
+              className="sv-chatbot-avatar-logo"
+              width={22}
+              height={22}
+            />
           </div>
           <div className="sv-chatbot-header-text">
             <h2 id={titleId} className="sv-chatbot-title">
               SolarVy Assistant
             </h2>
-            <p className="sv-chatbot-subtitle">
-              {mode === "assessment"
-                ? "Guided assessment · synced with form"
-                : "FAQ · assessment help · next steps"}
-            </p>
           </div>
           {import.meta.env.DEV && (
             <button
@@ -449,7 +639,7 @@ export default function ChatbotWidget() {
               className={`sv-chatbot-mode${mode === "assessment" ? " is-active" : ""}`}
               disabled={isSending}
               onClick={() => {
-                if (mode !== "assessment") setMode("assessment");
+                if (mode !== "assessment") startAssessmentMode();
               }}
             >
               Help with my assessment
@@ -461,9 +651,6 @@ export default function ChatbotWidget() {
           {showWelcome && (
             <div className="sv-chatbot-welcome">
               <strong>Hi, how can I help you today?</strong>
-              <p>
-                Assessment, solar questions, financing, or installers.
-              </p>
               <div className="sv-chatbot-suggestions">
                 <button
                   type="button"
@@ -482,16 +669,6 @@ export default function ChatbotWidget() {
                   Ask a question
                 </button>
               </div>
-              <p className="sv-chatbot-privacy">
-                AI guidance.{" "}
-                <Link to="/privacy-policy" onClick={() => setOpen(false)}>
-                  Privacy
-                </Link>
-                {" · "}
-                <Link to="/contact" onClick={() => setOpen(false)}>
-                  Support
-                </Link>
-              </p>
             </div>
           )}
 
@@ -511,21 +688,6 @@ export default function ChatbotWidget() {
             </div>
           )}
 
-          {filledHint && (
-            <div className="sv-chatbot-progress" role="status">
-              {filledHint}
-              {draftId != null && (
-                <Link
-                  to={`/start-assessment?draft=${draftId}`}
-                  className="sv-chatbot-progress-link"
-                  onClick={() => setOpen(false)}
-                >
-                  Open form
-                </Link>
-              )}
-            </div>
-          )}
-
           {messages.map((message) => (
             <div
               key={message.id}
@@ -534,7 +696,7 @@ export default function ChatbotWidget() {
               <div
                 className={`sv-chatbot-bubble${message.isError ? " is-error" : ""}`}
               >
-                {message.content}
+                {renderChatContent(message.content, () => setOpen(false))}
               </div>
             </div>
           ))}
@@ -553,10 +715,132 @@ export default function ChatbotWidget() {
           )}
 
           {mode === "assessment" &&
+            missingFields[0] === "city" &&
             suggestedReplies.length > 0 &&
             !isSending && (
-              <div className="sv-chatbot-suggestions sv-chatbot-suggestions-inline">
-                {suggestedReplies.map((suggestion) => (
+              <select
+                className="sv-chatbot-select"
+                aria-label="Select state"
+                value=""
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value) void sendMessage(value, "assessment");
+                }}
+              >
+                <option value="">Select state</option>
+                {suggestedReplies.map((state) => (
+                  <option key={state} value={state}>
+                    {state}
+                  </option>
+                ))}
+              </select>
+            )}
+
+          {mode === "assessment" &&
+            LOAD_FIELD_ACTIONS[missingFields[0]] &&
+            draftId != null &&
+            !isSending && (
+              <div className="sv-chatbot-complete-row">
+                <button
+                  type="button"
+                  className="sv-chatbot-complete"
+                  onClick={() =>
+                    setLoadModalMethod(LOAD_FIELD_ACTIONS[missingFields[0]].method)
+                  }
+                >
+                  {LOAD_FIELD_ACTIONS[missingFields[0]].label}
+                </button>
+              </div>
+            )}
+
+          {mode === "assessment" &&
+            missingFields[0] === "monthlyGeneratorFuelSpend" &&
+            !isSending && (
+              <form
+                className="sv-chatbot-naira-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const value = fuelSpend.trim();
+                  if (!value) return;
+                  setFuelSpend("");
+                  void sendMessage(value, "assessment");
+                }}
+              >
+                <div className="sv-chatbot-naira">
+                  <span className="sv-chatbot-naira-prefix" aria-hidden>
+                    ₦
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    className="sv-chatbot-naira-input"
+                    placeholder="0"
+                    aria-label="Monthly generator fuel spend in naira"
+                    value={fuelSpend}
+                    onChange={(event) =>
+                      setFuelSpend(formatIntegerWithCommas(event.target.value))
+                    }
+                  />
+                  <button
+                    type="submit"
+                    className="sv-chatbot-naira-submit"
+                    disabled={!fuelSpend.trim()}
+                    aria-label="Submit fuel spend"
+                  >
+                    Add
+                  </button>
+                </div>
+              </form>
+            )}
+
+          {mode === "assessment" &&
+            missingFields[0] === "roofArea" &&
+            !isSending && (
+              <form
+                className="sv-chatbot-naira-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const value = roofArea.trim();
+                  if (!value) return;
+                  setRoofArea("");
+                  void sendMessage(value, "assessment");
+                }}
+              >
+                <div className="sv-chatbot-naira">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    className="sv-chatbot-naira-input"
+                    placeholder="1000"
+                    aria-label="Roof area in square metres"
+                    value={roofArea}
+                    onChange={(event) =>
+                      setRoofArea(
+                        event.target.value.replace(/[^\d.]/g, "").slice(0, 8),
+                      )
+                    }
+                  />
+                  <span className="sv-chatbot-naira-suffix" aria-hidden>
+                    m²
+                  </span>
+                  <button
+                    type="submit"
+                    className="sv-chatbot-naira-submit"
+                    disabled={!roofArea.trim()}
+                    aria-label="Submit roof area"
+                  >
+                    Add
+                  </button>
+                </div>
+              </form>
+            )}
+
+          {mode === "assessment" &&
+            missingFields[0] !== "city" &&
+            visibleSuggestions.length > 0 &&
+            !isSending && (
+              <div className="sv-chatbot-suggestions sv-chatbot-suggestions-inline sv-chatbot-suggestions-assessment">
+                {visibleSuggestions.map((suggestion) => (
                   <button
                     key={suggestion}
                     type="button"
@@ -574,11 +858,29 @@ export default function ChatbotWidget() {
             <div className="sv-chatbot-complete-row">
               <button
                 type="button"
-                className="sv-chatbot-complete"
-                disabled={isCompleting}
+                className={`sv-chatbot-complete sv-progress-btn${completeProgress.visible ? " is-busy" : ""}`}
+                disabled={completeProgress.visible}
+                aria-busy={completeProgress.visible}
                 onClick={() => void handleComplete()}
               >
-                {isCompleting ? "Completing…" : "Complete assessment"}
+                {completeProgress.visible && (
+                  <span
+                    className="sv-progress-fill"
+                    style={{ width: `${completeProgress.pct}%` }}
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={completeProgress.pct}
+                    aria-label="Preparing your results"
+                  />
+                )}
+                <span className="sv-progress-label">
+                  {completeProgress.visible
+                    ? completeProgress.pct >= 100
+                      ? "Done 100%"
+                      : `Completing… ${completeProgress.pct}%`
+                    : "See results"}
+                </span>
               </button>
             </div>
           )}
@@ -599,37 +901,29 @@ export default function ChatbotWidget() {
         </div>
 
         <form className="sv-chatbot-composer" onSubmit={handleSubmit}>
-          <textarea
-            ref={inputRef}
-            className="sv-chatbot-input"
-            rows={1}
-            value={input}
-            onChange={(e) => setInput(e.target.value.slice(0, MAX_INPUT_LENGTH))}
-            onKeyDown={handleInputKeyDown}
-            placeholder={
-              mode === "assessment"
-                ? "Property, appliances, or bill…"
-                : "Ask a question…"
-            }
-            disabled={isSending}
-            aria-label="Chat message"
-            maxLength={MAX_INPUT_LENGTH}
-          />
-          <button
-            type="submit"
-            className="sv-chatbot-send"
-            disabled={isSending || !input.trim()}
-            aria-label="Send message"
-          >
-            <SendIcon />
-          </button>
+          <div className="sv-chatbot-composer-bar">
+            <textarea
+              ref={inputRef}
+              className="sv-chatbot-input"
+              rows={1}
+              value={input}
+              onChange={(e) => setInput(e.target.value.slice(0, MAX_INPUT_LENGTH))}
+              onKeyDown={handleInputKeyDown}
+              placeholder="Ask a question…"
+              disabled={isSending}
+              aria-label="Chat message"
+              maxLength={MAX_INPUT_LENGTH}
+            />
+            <button
+              type="submit"
+              className="sv-chatbot-send"
+              disabled={isSending || !input.trim()}
+              aria-label="Send message"
+            >
+              <SendIcon />
+            </button>
+          </div>
         </form>
-        <p className="sv-chatbot-footnote">
-          Guidance only - not a site survey.{" "}
-          <Link to="/privacy-policy" onClick={() => setOpen(false)}>
-            Privacy
-          </Link>
-        </p>
       </div>
 
       <button
@@ -643,6 +937,19 @@ export default function ChatbotWidget() {
         <ChatIcon className="sv-chatbot-fab-icon sv-chatbot-fab-open" />
         <CloseIcon className="sv-chatbot-fab-icon sv-chatbot-fab-close" />
       </button>
+
+      {loadModalMethod && draftId != null && (
+        <ChatLoadDetailsModal
+          draftId={draftId}
+          method={loadModalMethod}
+          onClose={() => setLoadModalMethod(null)}
+          onSaved={(formData, summary) => {
+            setLoadModalMethod(null);
+            draftBridge?.setDraft(draftId, formData, "chat");
+            void sendMessage(summary, "assessment");
+          }}
+        />
+      )}
     </div>
   );
 }

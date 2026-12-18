@@ -27,7 +27,7 @@ export type AdminNavItem = {
 export const SHOW_CHATBOT = true;
 
 /** Set to true to show the floating chatbot icon again. */
-export const SHOW_CHATBOT_ICON = false;
+export const SHOW_CHATBOT_ICON = true;
 
 const CHATBOT_NAV_KEYS = new Set<AdminPageKey>([
   "chatbot-prompt",
@@ -117,9 +117,14 @@ const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = [
   },
 ];
 
-export const ADMIN_NAV_ITEMS: AdminNavItem[] = SHOW_CHATBOT
-  ? ALL_ADMIN_NAV_ITEMS
-  : ALL_ADMIN_NAV_ITEMS.filter((item) => !CHATBOT_NAV_KEYS.has(item.key));
+/** Set to true to show the "Chat sessions" menu again. */
+export const SHOW_CHAT_SESSIONS_MENU = false;
+
+export const ADMIN_NAV_ITEMS: AdminNavItem[] = (
+  SHOW_CHATBOT
+    ? ALL_ADMIN_NAV_ITEMS
+    : ALL_ADMIN_NAV_ITEMS.filter((item) => !CHATBOT_NAV_KEYS.has(item.key))
+).filter((item) => SHOW_CHAT_SESSIONS_MENU || item.key !== "chat-sessions");
 
 export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
   "Workspace",
