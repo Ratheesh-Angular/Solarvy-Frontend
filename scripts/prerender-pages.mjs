@@ -105,7 +105,7 @@ function headTags(siteOrigin, route, entry) {
 
 const BODY_STYLE =
   // Crawler-only content: visually hidden (not display:none) so it never flashes before the app mounts.
-  '<style data-prerender>.seo-prerender{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}</style>';
+  '<style>.seo-prerender{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}</style>';
 
 function bodyHtml(entry) {
   const indexable = (entry.robots || DEFAULT_ROBOTS).startsWith("index");
