@@ -58,6 +58,13 @@ const HOME_FIELDS: SiteContentField[] = [
     label: "Sample result link",
     default: "See Sample Result",
   },
+  {
+    key: "hero.note",
+    section: "Hero",
+    tag: "small",
+    label: "Note below buttons",
+    default: "About 2 minutes · 100% free · No obligation",
+  },
 
   // Quick Assessment Preview
   {
@@ -511,7 +518,149 @@ const ASSESSMENT_FIELDS: SiteContentField[] = [
   },
 ];
 
+const rf = (
+  key: string,
+  section: string,
+  tag: SiteContentTag,
+  label: string,
+  text: string,
+): SiteContentField => ({ key, section, tag, label, default: text });
+
+const RESULT_FIELDS: SiteContentField[] = [
+  // Hero
+  rf("hero.titleStart", "Hero Banner", "h1", "Title - first part", "Your preliminary energy"),
+  rf("hero.titleHighlight", "Hero Banner", "span", "Title - highlighted part", "system recommendation"),
+  rf(
+    "hero.description",
+    "Hero Banner",
+    "p",
+    "Description",
+    "Based on the information entered, Solarvy estimates the most suitable solar, battery, and inverter configuration, together with indicative savings and payback.",
+  ),
+
+  // Metric cards
+  rf("metric.solar.title", "Metric Cards", "small", "Solar card - title", "Recommended Solar PV"),
+  rf("metric.solar.caption", "Metric Cards", "small", "Solar card - caption", "Indicative roof size"),
+  rf("metric.solar.status", "Metric Cards", "small", "Solar card - status", "● PV sizing complete"),
+  rf("metric.battery.title", "Metric Cards", "small", "Battery card - title", "Recommended Battery"),
+  rf("metric.battery.caption", "Metric Cards", "small", "Battery card - caption", "Sized for backup target"),
+  rf("metric.battery.status", "Metric Cards", "small", "Battery card - status", "● Battery sizing complete"),
+  rf("metric.inverter.title", "Metric Cards", "small", "Inverter card - title", "Recommended Inverter"),
+  rf("metric.inverter.caption", "Metric Cards", "small", "Inverter card - caption", "Peak load protected"),
+  rf("metric.inverter.status", "Metric Cards", "small", "Inverter card - status", "● Inverter sizing complete"),
+
+  // Financial summary
+  rf("financial.title", "Financial Summary", "h5", "Card title", "Financial Summary"),
+  rf(
+    "financial.subtitle",
+    "Financial Summary",
+    "p",
+    "Card subtitle",
+    "Understand the commercial side quickly, without technical jargon.",
+  ),
+  rf("financial.row.cost", "Financial Summary", "span", "Row 1 label", "Estimated system cost"),
+  rf("financial.row.gross", "Financial Summary", "span", "Row 2 label", "Gross annual savings"),
+  rf("financial.row.om", "Financial Summary", "span", "Row 3 label", "Annual O&M allowance"),
+  rf("financial.row.net", "Financial Summary", "span", "Row 4 label", "Net annual savings"),
+  rf("financial.row.payback", "Financial Summary", "span", "Row 5 label", "Simple payback"),
+
+  // Energy mix
+  rf("mix.title", "Your Energy Mix", "h5", "Card title", "Your Energy Mix"),
+  rf(
+    "mix.subtitle",
+    "Your Energy Mix",
+    "p",
+    "Card subtitle",
+    "This shows how solar, grid, and generator power work together to supply your energy.",
+  ),
+  rf("mix.solar", "Your Energy Mix", "span", "Bar 1 label", "Solar share"),
+  rf("mix.grid", "Your Energy Mix", "span", "Bar 2 label", "Grid offset"),
+  rf("mix.diesel", "Your Energy Mix", "span", "Bar 3 label", "Diesel reduction"),
+
+  // Quick snapshot
+  rf("snapshot.title", "Quick Snapshot", "h6", "Card title", "Quick Snapshot"),
+  rf("snapshot.subtitle", "Quick Snapshot", "p", "Card subtitle", "Your assessment at a glance."),
+  rf("snapshot.stat.savings", "Quick Snapshot", "small", "Stat 1 label", "ANNUAL SAVINGS"),
+  rf("snapshot.stat.payback", "Quick Snapshot", "small", "Stat 2 label", "PAYBACK"),
+  rf("snapshot.stat.diesel", "Quick Snapshot", "small", "Stat 3 label", "DIESEL SAVED"),
+  rf("snapshot.stat.class", "Quick Snapshot", "small", "Stat 4 label", "SYSTEM CLASS"),
+  rf("snapshot.meaning", "Quick Snapshot", "h6", "\"What this means\" heading", "What this means"),
+
+  // Compare table
+  rf("compare.title", "Compare Your Power Options", "h5", "Card title", "Compare Your Power Options"),
+  rf(
+    "compare.subtitle",
+    "Compare Your Power Options",
+    "p",
+    "Card subtitle",
+    "This helps you assess your options and see which one gives you the best results.",
+  ),
+  rf("compare.col.option", "Compare Your Power Options", "span", "Column 1 header", "POWER OPTION"),
+  rf("compare.col.cost", "Compare Your Power Options", "span", "Column 2 header", "ANNUAL COST"),
+  rf("compare.col.reliability", "Compare Your Power Options", "span", "Column 3 header", "RELIABILITY"),
+  rf("compare.col.diesel", "Compare Your Power Options", "span", "Column 4 header", "DIESEL USE"),
+  rf("compare.col.payback", "Compare Your Power Options", "span", "Column 5 header", "PAYBACK"),
+  rf("compare.badge", "Compare Your Power Options", "span", "Recommended badge", "Recommended"),
+
+  // Recommendation
+  rf("recommendation.title", "SolarVy Recommendation", "h6", "Card title", "SolarVy Recommendation"),
+
+  // Take your project forward
+  rf("forward.title", "Take Your Project Forward", "h5", "Section title", "Take Your Project Forward"),
+  rf(
+    "forward.subtitle",
+    "Take Your Project Forward",
+    "p",
+    "Section subtitle",
+    "Your assessment is complete. Choose the next step that fits you.",
+  ),
+  rf("forward.financing.title", "Take Your Project Forward", "h6", "Card 1 title", "Explore Financing"),
+  rf(
+    "forward.financing.desc",
+    "Take Your Project Forward",
+    "p",
+    "Card 1 description",
+    "See potential ways to fund your recommended energy system.",
+  ),
+  rf("forward.financing.link", "Take Your Project Forward", "link", "Card 1 link", "Explore financing"),
+  rf("forward.installers.title", "Take Your Project Forward", "h6", "Card 2 title", "Find Installers"),
+  rf(
+    "forward.installers.desc",
+    "Take Your Project Forward",
+    "p",
+    "Card 2 description",
+    "View installers matched to your location, project type and system requirements.",
+  ),
+  rf("forward.installers.link", "Take Your Project Forward", "link", "Card 2 link", "View matches"),
+  rf("forward.quote.title", "Take Your Project Forward", "h6", "Card 3 title", "Review a Quote"),
+  rf(
+    "forward.quote.desc",
+    "Take Your Project Forward",
+    "p",
+    "Card 3 description",
+    "Already have a quotation? Upload it and compare it with your SolarVy assessment.",
+  ),
+  rf("forward.quote.link", "Take Your Project Forward", "link", "Card 3 link", "Upload quote"),
+  rf("forward.expert.title", "Take Your Project Forward", "h6", "Card 4 title", "Independent Expert Review"),
+  rf(
+    "forward.expert.desc",
+    "Take Your Project Forward",
+    "p",
+    "Card 4 description",
+    "Get a deeper technical and commercial review before committing to an investment.",
+  ),
+  rf("forward.expert.link", "Take Your Project Forward", "link", "Card 4 link", "Get expert review"),
+  rf("forward.download", "Take Your Project Forward", "button", "Download button", "Download Free Report"),
+  rf("forward.back", "Take Your Project Forward", "link", "Back link", "Back to Assessment"),
+  rf("forward.noteLabel", "Take Your Project Forward", "span", "\"Important note:\" label", "Important note:"),
+];
+
 export const SITE_CONTENT_PAGES: Record<string, SiteContentPageDef> = {
+  result: {
+    page: "result",
+    title: "Assessment Result Page",
+    fields: RESULT_FIELDS,
+  },
   home: { page: "home", title: "Home Page", fields: HOME_FIELDS },
   assessment: {
     page: "assessment",

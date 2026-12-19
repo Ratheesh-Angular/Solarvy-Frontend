@@ -17,6 +17,8 @@ import { useSimulatedProgress } from "../lib/useSimulatedProgress";
 import ChatLoadDetailsModal, {
   type LoadDetailsMethod,
 } from "./ChatLoadDetailsModal";
+import ChatResultSummary from "./ChatResultSummary";
+import type { AssessmentResults } from "../types/assessment";
 import { useOptionalAssessmentDraftBridge } from "../contexts/AssessmentDraftBridge";
 import solarvyMark from "../assets/images/favicon.png";
 import "../css/chatbot.css";
@@ -143,6 +145,11 @@ type ChatMessage = {
   role: ChatRole;
   content: string;
   isError?: boolean;
+  /** Set on the post-completion summary card message. */
+  resultSummary?: {
+    assessmentId: string;
+    results: AssessmentResults | null;
+  };
 };
 
 const FAQ_SUGGESTIONS = [
@@ -515,7 +522,25 @@ export default function ChatbotWidget() {
       // Let the progress bar reach 100% before leaving the chat.
       setIsCompleting(false);
       await new Promise((resolve) => window.setTimeout(resolve, 700));
-      updateThread("assessment", { readyToComplete: false });
+      // Swap the stale "tap See results" prompt for the results summary.
+      updateThread("assessment", (thread) => {
+        const messages = [...thread.messages];
+        for (let i = messages.length - 1; i >= 0; i--) {
+          if (messages[i].role !== "assistant") continue;
+          if (/see results/i.test(messages[i].content)) messages.splice(i, 1);
+          break;
+        }
+        messages.push({
+          id: `result-${Date.now()}`,
+          role: "assistant",
+          content: "",
+          resultSummary: {
+            assessmentId: String(result.id),
+            results: result.results ?? null,
+          },
+        });
+        return { messages, readyToComplete: false };
+      });
       setOpen(false);
       navigate(`/assessment-result?assessment=${result.id}`);
     } catch (error) {
@@ -544,6 +569,16 @@ export default function ChatbotWidget() {
     navigate,
     updateThread,
   ]);
+
+  const goToNextStep = useCallback(
+    (path: string, assessmentId: string) => {
+      setOpen(false);
+      navigate(`${path}?assessment=${encodeURIComponent(assessmentId)}`, {
+        state: { from: "assessment-result" },
+      });
+    },
+    [navigate],
+  );
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -688,7 +723,25 @@ export default function ChatbotWidget() {
             </div>
           )}
 
-          {messages.map((message) => (
+          {messages.map((message) =>
+            message.resultSummary ? (
+              <ChatResultSummary
+                key={message.id}
+                results={message.resultSummary.results}
+                onViewInstallers={() =>
+                  goToNextStep(
+                    "/matched-installers",
+                    message.resultSummary!.assessmentId,
+                  )
+                }
+                onGetFinanceHelp={() =>
+                  goToNextStep(
+                    "/explore-financing",
+                    message.resultSummary!.assessmentId,
+                  )
+                }
+              />
+            ) : (
             <div
               key={message.id}
               className={`sv-chatbot-bubble-row is-${message.role}`}
@@ -699,7 +752,8 @@ export default function ChatbotWidget() {
                 {renderChatContent(message.content, () => setOpen(false))}
               </div>
             </div>
-          ))}
+            ),
+          )}
 
           {isSending && (
             <div

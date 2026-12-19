@@ -41,6 +41,7 @@ import {
   type AssessmentReportInputMethod,
 } from "../lib/assessmentReportPdf";
 import { trackCtaClick, trackEvent } from "../lib/visitorTracking";
+import { useSiteContent } from "../hooks/useSiteContent";
 
 type AssessmentApiResponse = {
   success: boolean;
@@ -146,6 +147,7 @@ const formatPercentLabel = (value: unknown): string => {
 };
 
 function AssesementResult() {
+  const { t } = useSiteContent("result");
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
@@ -444,16 +446,14 @@ function AssesementResult() {
               <div className="nav-bottom-section row align-items-center">
                 <div className="col-12 col-lg-12 text-white ">
                   <h1 className="bannr-text display-5 ass-page ass-result-banner-text">
-                    Your preliminary energy{" "}
+                    {t("hero.titleStart")}{" "}
                     <span className="ass-result-banner-phrase">
-                      system recommendation
+                      {t("hero.titleHighlight")}
                     </span>
                   </h1>
 
                   <p className="bannr-text-s text-light mt-2 mb-5 ass-page-two ass-result-banner-desc">
-                    Based on the information entered, Solarvy estimates the most
-                    suitable solar, battery, and inverter configuration,
-                    together with indicative savings and payback.
+                    {t("hero.description")}
                   </p>
                 </div>
               </div>
@@ -475,7 +475,7 @@ function AssesementResult() {
                           <img src={Sun} alt="icon" />
                         </div>
                         <small className="text-uppercase text-muted ">
-                          <b>Recommended Solar PV</b>
+                          <b>{t("metric.solar.title")}</b>
                         </small>
                       </div>
 
@@ -484,11 +484,11 @@ function AssesementResult() {
                       </h2>
 
                       <small className="roof-text-text-muted d-block mb-2">
-                        <b>Indicative roof size</b>
+                        <b>{t("metric.solar.caption")}</b>
                       </small>
 
                       <small className=" pv-text text-danger fw-semibold">
-                        ● PV sizing complete
+                        {t("metric.solar.status")}
                       </small>
                     </div>
                   </div>
@@ -502,7 +502,7 @@ function AssesementResult() {
                           <img src={batt} alt="icon" />
                         </div>
                         <small className="text-uppercase text-muted ">
-                          <b>Recommended Battery</b>
+                          <b>{t("metric.battery.title")}</b>
                         </small>
                       </div>
 
@@ -511,11 +511,11 @@ function AssesementResult() {
                       </h2>
 
                       <small className="roof-text-text-muted d-block mb-2">
-                        <b>Sized for backup target</b>
+                        <b>{t("metric.battery.caption")}</b>
                       </small>
 
                       <small className=" pv-texts text-danger fw-semibold">
-                        ● Battery sizing complete
+                        {t("metric.battery.status")}
                       </small>
                     </div>
                   </div>
@@ -529,7 +529,7 @@ function AssesementResult() {
                           <img src={halfSun} alt="icon" />
                         </div>
                         <small className="text-uppercase text-muted">
-                          <b>Recommended Inverter</b>
+                          <b>{t("metric.inverter.title")}</b>
                         </small>
 
                         {/* <div className="download-icon-mobile">
@@ -542,11 +542,11 @@ function AssesementResult() {
                       </h2>
 
                       <small className="roof-text-text-muted d-block mb-2">
-                        <b>Peak load protected</b>
+                        <b>{t("metric.inverter.caption")}</b>
                       </small>
 
                       <small className=" pv-textss text-danger fw-semibold">
-                        ● Inverter sizing complete
+                        {t("metric.inverter.status")}
                       </small>
                     </div>
                   </div>
@@ -565,36 +565,35 @@ function AssesementResult() {
                       </div>
                       <div>
                         <h5 className="fw-bold mb-1 rang-head section-card-title">
-                          Financial Summary
+                          {t("financial.title")}
                         </h5>
                         <p className="text-muted small mb-0 para-ass">
-                          Understand the commercial side quickly, without technical
-                          jargon.
+                          {t("financial.subtitle")}
                         </p>
                       </div>
                     </div>
                     <div className="summary-row d-flex justify-content-between">
-                      <span className="rang-name">Estimated system cost</span>
+                      <span className="rang-name">{t("financial.row.cost")}</span>
                       <strong className="rang-head">{systemCost}</strong>
                     </div>
 
                     <div className="summary-row d-flex justify-content-between">
-                      <span className="rang-name">Gross annual savings</span>
+                      <span className="rang-name">{t("financial.row.gross")}</span>
                       <strong className="rang-head">{grossSavings}</strong>
                     </div>
 
                     <div className="summary-row d-flex justify-content-between">
-                      <span className="rang-name">Annual O&M allowance</span>
+                      <span className="rang-name">{t("financial.row.om")}</span>
                       <strong className="rang-head">{omAllowance}</strong>
                     </div>
 
                     <div className="summary-row d-flex justify-content-between">
-                      <span className="rang-name">Net annual savings</span>
+                      <span className="rang-name">{t("financial.row.net")}</span>
                       <strong className="rang-head">{netSavings}</strong>
                     </div>
 
                     <div className="summary-row d-flex justify-content-between border-0">
-                      <span className="rang-name">Simple payback</span>
+                      <span className="rang-name">{t("financial.row.payback")}</span>
                       <strong className="rang-head">
                         {paybackYears === MISSING
                           ? MISSING
@@ -610,18 +609,17 @@ function AssesementResult() {
                       </div>
                       <div>
                         <h5 className="fw-bold mb-1 rang-head section-card-title">
-                          Your Energy Mix
+                          {t("mix.title")}
                         </h5>
                         <p className="text-muted small mb-0 para-ass">
-                          This shows how solar, grid, and generator power work
-                          together to supply your energy.
+                          {t("mix.subtitle")}
                         </p>
                       </div>
                     </div>
 
                     <div className="mb-3">
                       <div className="d-flex justify-content-between">
-                        <span className="rang-name">Solar share</span>
+                        <span className="rang-name">{t("mix.solar")}</span>
                         <strong className="per-rang">
                           {formatPercentLabel(results?.solarShare)}
                         </strong>
@@ -636,7 +634,7 @@ function AssesementResult() {
 
                     <div className="mb-3">
                       <div className="d-flex justify-content-between">
-                        <span className="rang-name">Grid offset</span>
+                        <span className="rang-name">{t("mix.grid")}</span>
                         <strong className="per-rang">
                           {formatPercentLabel(results?.gridOffset)}
                         </strong>
@@ -651,7 +649,7 @@ function AssesementResult() {
 
                     <div>
                       <div className="d-flex justify-content-between">
-                        <span className="rang-name">Diesel reduction</span>
+                        <span className="rang-name">{t("mix.diesel")}</span>
                         <strong className="per-rang">
                           {formatPercentLabel(results?.dieselReduction)}
                         </strong>
@@ -676,18 +674,17 @@ function AssesementResult() {
                   </div>
                   <div>
                     <h5 className="fw-bold mb-1 rang-head section-card-title">
-                      Your Energy Mix
+                      {t("mix.title")}
                     </h5>
                     <p className="text-muted small mb-0 para-ass">
-                      This shows how solar, grid, and generator power work
-                      together to supply your energy.
+                      {t("mix.subtitle")}
                     </p>
                   </div>
                 </div>
 
                 <div className="mb-3">
                   <div className="d-flex justify-content-between">
-                    <span className="rang-name">Solar share</span>
+                    <span className="rang-name">{t("mix.solar")}</span>
                     <strong className="per-rang">
                       {formatPercentLabel(results?.solarShare)}
                     </strong>
@@ -702,7 +699,7 @@ function AssesementResult() {
 
                 <div className="mb-3">
                   <div className="d-flex justify-content-between">
-                    <span className="rang-name">Grid offset</span>
+                    <span className="rang-name">{t("mix.grid")}</span>
                     <strong className="per-rang">
                       {formatPercentLabel(results?.gridOffset)}
                     </strong>
@@ -717,7 +714,7 @@ function AssesementResult() {
 
                 <div>
                   <div className="d-flex justify-content-between">
-                    <span className="rang-name">Diesel reduction</span>
+                    <span className="rang-name">{t("mix.diesel")}</span>
                     <strong className="per-rang">
                       {formatPercentLabel(results?.dieselReduction)}
                     </strong>
@@ -745,9 +742,9 @@ function AssesementResult() {
                     <img src={thunder} className="icon-box-maony-img" alt="" />
                   </div>
                     <div className="ass-result-snapshot-heading">
-                      <h6 className="qt-text fw-bold mb-0">Quick Snapshot</h6>
+                      <h6 className="qt-text fw-bold mb-0">{t("snapshot.title")}</h6>
                       <p className="ass-result-snapshot-subtitle mb-0" style={{ fontSize: '12px' }}>
-                        Your assessment at a glance.
+                        {t("snapshot.subtitle")}
                       </p>
                     </div>
                   </div>
@@ -765,7 +762,7 @@ function AssesementResult() {
                         </h5>
                         <div className="usage-wrapper">
                           <small>
-                            <b>ANNUAL SAVINGS</b>
+                            <b>{t("snapshot.stat.savings")}</b>
                           </small>
                         </div>
                       </div>
@@ -790,7 +787,7 @@ function AssesementResult() {
                         </h5>
                         <div className="usage-wrapper">
                           <small>
-                            <b>PAYBACK</b>
+                            <b>{t("snapshot.stat.payback")}</b>
                           </small>
                         </div>
                       </div>
@@ -806,7 +803,7 @@ function AssesementResult() {
                         </h5>
                         <div className="usage-wrapper">
                           <small>
-                            <b>DIESEL SAVED</b>
+                            <b>{t("snapshot.stat.diesel")}</b>
                           </small>
                         </div>
                       </div>
@@ -822,7 +819,7 @@ function AssesementResult() {
                         </h5>
                         <div className="usage-wrapper">
                           <small>
-                            <b>SYSTEM CLASS</b>
+                            <b>{t("snapshot.stat.class")}</b>
                           </small>
                         </div>
                       </div>
@@ -831,7 +828,7 @@ function AssesementResult() {
 
                   <div className="ass-result-what-means mt-4">
                     <h6 className="fw-bold mb-2 rang-head section-card-title">
-                      What this means
+                      {t("snapshot.meaning")}
                     </h6>
                     <p
                       className="ai-recommendation-body mb-0"
@@ -858,11 +855,10 @@ function AssesementResult() {
                   </div>
                   <div>
                     <h5 className="fw-bold mb-1 rang-head section-card-title">
-                      Compare Your Power Options
+                      {t("compare.title")}
                     </h5>
                     <p className="text-muted small mb-0 para-ass">
-                      This helps you assess your options and see which one
-                      gives you the best results.
+                      {t("compare.subtitle")}
                     </p>
                   </div>
                 </div>
@@ -871,11 +867,11 @@ function AssesementResult() {
                     <table>
                       <thead>
                         <tr>
-                          <th>POWER OPTION</th>
-                          <th>ANNUAL COST</th>
-                          <th>RELIABILITY</th>
-                          <th>DIESEL USE</th>
-                          <th>PAYBACK</th>
+                          <th>{t("compare.col.option")}</th>
+                          <th>{t("compare.col.cost")}</th>
+                          <th>{t("compare.col.reliability")}</th>
+                          <th>{t("compare.col.diesel")}</th>
+                          <th>{t("compare.col.payback")}</th>
                         </tr>
                       </thead>
 
@@ -905,7 +901,7 @@ function AssesementResult() {
                                       {row.strategy}
                                     </span>
                                     <span className="badge-recommended">
-                                      Recommended
+                                      {t("compare.badge")}
                                     </span>
                                   </>
                                 ) : (
@@ -965,7 +961,7 @@ function AssesementResult() {
                   <div>
                     <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
                       <h6 className="fw-bold mb-0 rang-head section-card-title">
-                        SolarVy Recommendation
+                        {t("recommendation.title")}
                       </h6>
                       {/* <span className="bill-ai-badge">AI</span> */}
                     </div>
@@ -989,11 +985,10 @@ function AssesementResult() {
               <div className="p-3 p-md-4 shadow-sm rounded-4 ass-resul-first ass-result-forward">
                 <div className="ass-result-forward-header">
                   <h5 className="fw-bold mb-1 rang-head section-card-title">
-                    Take Your Project Forward
+                    {t("forward.title")}
                   </h5>
                   <p className="text-muted small mb-0 para-ass">
-                    Your assessment is complete. Choose the next step that fits
-                    you.
+                    {t("forward.subtitle")}
                   </p>
                 </div>
 
@@ -1008,11 +1003,10 @@ function AssesementResult() {
                       </span>
                       <div>
                         <h6 className="ass-result-forward-card-title">
-                          Explore Financing
+                          {t("forward.financing.title")}
                         </h6>
                         <p className="ass-result-forward-card-desc">
-                          See potential ways to fund your recommended energy
-                          system.
+                          {t("forward.financing.desc")}
                         </p>
                       </div>
                     </div>
@@ -1032,7 +1026,7 @@ function AssesementResult() {
                         );
                       }}
                     >
-                      Explore financing
+                      {t("forward.financing.link")}
                       <i className="bi bi-arrow-right" aria-hidden />
                     </button>
                   </div>
@@ -1047,11 +1041,10 @@ function AssesementResult() {
                       </span>
                       <div>
                         <h6 className="ass-result-forward-card-title">
-                          Find Installers
+                          {t("forward.installers.title")}
                         </h6>
                         <p className="ass-result-forward-card-desc">
-                          View installers matched to your location, project type
-                          and system requirements.
+                          {t("forward.installers.desc")}
                         </p>
                       </div>
                     </div>
@@ -1071,7 +1064,7 @@ function AssesementResult() {
                         );
                       }}
                     >
-                      View matches
+                      {t("forward.installers.link")}
                       <i className="bi bi-arrow-right" aria-hidden />
                     </button>
                   </div>
@@ -1086,11 +1079,10 @@ function AssesementResult() {
                       </span>
                       <div>
                         <h6 className="ass-result-forward-card-title">
-                          Review a Quote
+                          {t("forward.quote.title")}
                         </h6>
                         <p className="ass-result-forward-card-desc">
-                          Already have a quotation? Upload it and compare it
-                          with your SolarVy assessment.
+                          {t("forward.quote.desc")}
                         </p>
                       </div>
                     </div>
@@ -1105,7 +1097,7 @@ function AssesementResult() {
                         setQuoteModalOpen(true);
                       }}
                     >
-                      Upload quote
+                      {t("forward.quote.link")}
                       <i className="bi bi-arrow-right" aria-hidden />
                     </button>
                   </div>
@@ -1120,11 +1112,10 @@ function AssesementResult() {
                       </span>
                       <div>
                         <h6 className="ass-result-forward-card-title">
-                          Independent Expert Review
+                          {t("forward.expert.title")}
                         </h6>
                         <p className="ass-result-forward-card-desc">
-                          Get a deeper technical and commercial review before
-                          committing to an investment.
+                          {t("forward.expert.desc")}
                         </p>
                       </div>
                     </div>
@@ -1144,7 +1135,7 @@ function AssesementResult() {
                         );
                       }}
                     >
-                      Get expert review
+                      {t("forward.expert.link")}
                       <i className="bi bi-arrow-right" aria-hidden />
                     </button>
                   </div>
@@ -1164,7 +1155,7 @@ function AssesementResult() {
                     <span>
                       {isDownloadingReport
                         ? "Preparing PDF…"
-                        : "Download Free Report"}
+                        : t("forward.download")}
                     </span>
                   </button>
 
@@ -1180,14 +1171,14 @@ function AssesementResult() {
                     }
                   >
                     <i className="bi bi-arrow-left" aria-hidden />
-                    <span>Back to Assessment</span>
+                    <span>{t("forward.back")}</span>
                   </button>
                 </div>
               </div>
             </div>
 
             <p className="ass-result-disclaimer-note mb-0">
-              <span className="fw-bold">Important note:</span> {disclaimer}
+              <span className="fw-bold">{t("forward.noteLabel")}</span> {disclaimer}
             </p>
           </div>
         </section>

@@ -15,6 +15,7 @@ import {
 const PUBLIC_PATHS: Record<string, string> = {
   home: "/",
   assessment: "/start-assessment",
+  result: "/assessment-result",
 };
 
 type RestoreTarget = { keys?: string[]; label: string };

@@ -16,8 +16,8 @@
   --sv-chat-z: 1500000;
 
   position: fixed;
-  right: max(0.85rem, env(safe-area-inset-right));
-  bottom: max(0.85rem, env(safe-area-inset-bottom));
+  right: max(2.5rem, env(safe-area-inset-right));
+  bottom: max(2.5rem, env(safe-area-inset-bottom));
   z-index: var(--sv-chat-z);
   font-family: var(--sv-chat-font);
   font-size: 12.5px;
@@ -41,8 +41,8 @@
 
 /* —— FAB —— */
 .sv-chatbot-fab {
-  width: 56px;
-  height: 56px;
+  width: 78px;
+  height: 78px;
   box-sizing: border-box;
   /* White ring keeps the button visible on the dark blue footer. */
   border: 3px solid #fff;
@@ -51,9 +51,10 @@
   display: grid;
   place-items: center;
   color: #fff;
-  background: #174c90 !important;
+  background: #ee6a0c !important;
+  background: linear-gradient(135deg, #f09010 0%, #e85a08 60%, #e04008 100%) !important;
   box-shadow:
-    0 0 0 1px rgba(23, 76, 144, 0.28),
+    0 0 0 1px rgba(224, 64, 8, 0.28),
     0 10px 24px rgba(15, 23, 42, 0.32);
   transition:
     transform 0.2s ease,
@@ -64,22 +65,23 @@
 .sv-chatbot-fab:hover {
   transform: translateY(-1px);
   box-shadow:
-    0 0 0 1px rgba(23, 76, 144, 0.34),
+    0 0 0 1px rgba(224, 64, 8, 0.34),
     0 12px 28px rgba(15, 23, 42, 0.4);
 }
 
 .sv-chatbot-fab:focus-visible {
-  outline: 2px solid rgba(42, 107, 181, 0.45);
+  outline: 2px solid rgba(232, 90, 8, 0.55);
   outline-offset: 2px;
 }
 
 .sv-chatbot-fab.is-open {
-  background: #174c90 !important;
+  background: #ee6a0c !important;
+  background: linear-gradient(135deg, #f09010 0%, #e85a08 60%, #e04008 100%) !important;
 }
 
 .sv-chatbot-fab-icon {
-  width: 26px;
-  height: 26px;
+  width: 38px;
+  height: 38px;
   display: block;
   transition: transform 0.2s ease, opacity 0.15s ease;
 }
@@ -100,9 +102,9 @@
 .sv-chatbot-panel {
   position: absolute;
   right: 0;
-  bottom: calc(56px + 0.55rem);
-  width: min(340px, calc(100vw - 1.5rem));
-  height: min(480px, calc(100dvh - 5.5rem));
+  bottom: calc(78px + 0.65rem);
+  width: min(340px, calc(100vw - 5rem));
+  height: min(480px, calc(100dvh - 9rem));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -949,20 +951,26 @@ body.sv-load-modal-open .appliance-select-menu--portal {
 
 @media (max-width: 480px) {
   .sv-chatbot {
-    right: max(0.55rem, env(safe-area-inset-right));
-    bottom: max(0.55rem, env(safe-area-inset-bottom));
+    right: max(1.75rem, env(safe-area-inset-right));
+    bottom: max(2.5rem, env(safe-area-inset-bottom));
   }
 
   .sv-chatbot-panel {
-    width: calc(100vw - 1.1rem);
-    height: min(68dvh, calc(100dvh - 5rem));
+    right: -0.65rem;
+    width: calc(100vw - 2.2rem);
+    height: min(68dvh, calc(100dvh - 9rem));
     border-radius: 14px;
-    bottom: calc(52px + 0.45rem);
+    bottom: calc(76px + 0.55rem);
   }
 
   .sv-chatbot-fab {
-    width: 52px;
-    height: 52px;
+    width: 76px;
+    height: 76px;
+  }
+
+  .sv-chatbot-fab-icon {
+    width: 36px;
+    height: 36px;
   }
 }
 
@@ -979,4 +987,195 @@ body.sv-load-modal-open .appliance-select-menu--portal {
   .sv-chatbot-panel {
     transform: none;
   }
+}
+
+/* —— Result summary card (after assessment completes) —— */
+.sv-chatres {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: 100%;
+  animation: sv-chat-fade-up 0.22s ease both;
+}
+
+.sv-chatres-card {
+  background: #fff;
+  border: 1px solid var(--sv-chat-border);
+  border-radius: 12px;
+  padding: 0.7rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: 11px;
+  color: var(--sv-chat-ink);
+}
+
+.sv-chatres-intro {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.sv-chatres-heading {
+  margin: 0 0 0.35rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sv-chat-muted);
+}
+
+.sv-chatres-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.sv-chatres-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.5rem;
+  background: var(--sv-chat-canvas);
+  border-radius: 9px;
+}
+
+.sv-chatres-tile-label {
+  font-size: 10px;
+  color: var(--sv-chat-muted);
+}
+
+.sv-chatres-tile-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sv-chat-navy);
+  line-height: 1.2;
+}
+
+.sv-chatres-tile-value small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--sv-chat-muted);
+}
+
+.sv-chatres-rows {
+  margin: 0;
+}
+
+.sv-chatres-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--sv-chat-border);
+}
+
+.sv-chatres-row:last-child {
+  border-bottom: 0;
+}
+
+.sv-chatres-row dt {
+  font-weight: 400;
+  color: var(--sv-chat-muted);
+}
+
+.sv-chatres-row dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--sv-chat-ink);
+  text-align: right;
+}
+
+.sv-chatres-row.is-strong dt {
+  color: var(--sv-chat-ink);
+  font-weight: 500;
+}
+
+.sv-chatres-row.is-strong dd {
+  font-weight: 600;
+  color: var(--sv-chat-navy);
+}
+
+.sv-chatres-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sv-chatres-bar-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.2rem;
+  color: var(--sv-chat-muted);
+}
+
+.sv-chatres-bar-top span:last-child {
+  font-weight: 600;
+  color: var(--sv-chat-ink);
+}
+
+.sv-chatres-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #e9edf3;
+  overflow: hidden;
+}
+
+.sv-chatres-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.sv-chatres-fill.is-solar {
+  background: #dc3545;
+}
+
+.sv-chatres-fill.is-grid {
+  background: #0d6efd;
+}
+
+.sv-chatres-fill.is-diesel {
+  background: #198754;
+}
+
+.sv-chatres-next {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sv-chatres-action {
+  background: #fff;
+  border: 1px solid var(--sv-chat-border);
+  border-radius: 12px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.sv-chatres-action p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--sv-chat-ink);
+}
+
+.sv-chatres-action button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  background: var(--sv-chat-blue);
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sv-chatres-action button:hover {
+  background: var(--sv-chat-sky);
 }

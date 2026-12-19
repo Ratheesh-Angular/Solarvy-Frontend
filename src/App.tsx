@@ -185,6 +185,10 @@ function App() {
                     <AdminSiteContent key="assessment" page="assessment" />
                   }
                 />
+                <Route
+                  path="site-content/result"
+                  element={<AdminSiteContent key="result" page="result" />}
+                />
                 <Route path="chat-sessions" element={<AdminChatSessions />} />
                 <Route path="blogs" element={<AdminBlogs />} />
                 <Route path="blogs/new" element={<AdminBlogEditor />} />

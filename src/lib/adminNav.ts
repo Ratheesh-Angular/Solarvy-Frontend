@@ -13,7 +13,8 @@ export type AdminPageKey =
   | "faqs"
   | "chat-sessions"
   | "site-content-home"
-  | "site-content-assessment";
+  | "site-content-assessment"
+  | "site-content-result";
 
 export type AdminNavSection =
   | "Workspace"
@@ -101,6 +102,12 @@ const ALL_ADMIN_NAV_ITEMS: AdminNavItem[] = [
     key: "site-content-assessment",
     label: "Start Assessment",
     to: "/admin/site-content/assessment",
+    section: "Site Content",
+  },
+  {
+    key: "site-content-result",
+    label: "Assessment Result",
+    to: "/admin/site-content/result",
     section: "Site Content",
   },
   {

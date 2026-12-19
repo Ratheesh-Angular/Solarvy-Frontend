@@ -205,6 +205,10 @@ function Home() {
                   >
                     {t("hero.sampleLink")}
                   </a>
+
+                  <div className="solar-hero-note-row">
+                    <span className="solar-hero-note">{t("hero.note")}</span>
+                  </div>
                 </div>
               </div>
             </div>

@@ -129,7 +129,8 @@
 }
 
 .admin-sc-tag-button,
-.admin-sc-tag-link {
+.admin-sc-tag-link,
+.admin-sc-tag-small {
   color: #92400e;
   background: #fffbeb;
   border-color: #fde68a;
