@@ -663,9 +663,7 @@ p.bannr-text-s.text-light {
 
   .solar-action-group .solar-primary-btn {
     width: 100%;
-    max-width: 280px;
-    height: 48px;
-    align-self: center;
+    max-width: 710px;
     justify-content: space-between;
   }
 
